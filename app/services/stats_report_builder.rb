@@ -39,12 +39,12 @@ class StatsReportBuilder
     @on_progress&.call(90)
     csv = CSV.generate(encoding: 'UTF-8') do |out|
       out << ['Musician CMS — statistics report']
-      out << ["Range: #{range_label}", "Generated at: #{format_time(Time.current)}"]
+      out << []
       sections.each do |name, section|
-        out << []
         out << [name]
         out << section[:headers]
         section[:rows].each { |row| out << row }
+        out << []
       end
     end
     "\uFEFF#{csv}" # BOM so Excel opens the UTF-8 correctly
@@ -161,12 +161,12 @@ class StatsReportBuilder
     headers = ['Country code', 'Country', 'Plays', 'Downloads', 'Unique listeners']
     rows = if @report.geo_available?
              @report.geo_rows(limit: nil).map do |row|
-               code = row.country_code.presence || '-'
+               code = row.country_code.presence || ''
                name = row.country_name.presence || I18n.t('admin.stats.geo_unattributed')
                [code, name, row.plays, row.downloads, row.unique_listeners]
              end
            else
-             [['-', I18n.t('admin.stats.geo_missing_db'), nil, nil, nil]]
+             [['', I18n.t('admin.stats.geo_missing_db'), '', '', '']]
            end
     progress(90)
     { headers:, rows: }
