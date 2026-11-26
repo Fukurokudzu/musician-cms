@@ -63,7 +63,7 @@ export default class extends Controller {
         }
     }
 
-    updateAudioSource({ data_src, artist, title, id }) {
+    updateAudioSource({ data_src, artist, title, id, release_url }) {
         if (!this.hasAudioTarget) return;
 
         this.audioTarget.src = data_src;
@@ -83,13 +83,10 @@ export default class extends Controller {
             this.trackTitleTargets.forEach(el => el.textContent = title || '');
         }
 
-        let release_id = null;
-        const match = window.location.pathname.match(/\/releases\/(\d+)/);
-        if (match) {
-            release_id = match[1];
-        }
-        if (this.hasReleaseLinkTarget && release_id) {
-            this.releaseLinkTarget.setAttribute('data-release-url', `/releases/${release_id}`);
+        // The "now playing" link must follow the track's release, not the
+        // page we happen to be on (release URLs use short codes, not ids).
+        if (this.hasReleaseLinkTarget && release_url) {
+            this.releaseLinkTarget.setAttribute('data-release-url', release_url);
         }
 
         this.updatePlaySign(id);

@@ -110,6 +110,14 @@ RSpec.describe PlayerController, type: :controller do
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.dig('track', 'id')).to eq(first_track.id)
     end
+
+    it 'returns the release url of the played track' do
+      session[:current_track_id] = last_track.id
+
+      get :next_track, format: :json
+
+      expect(response.parsed_body.dig('track', 'release_url')).to eq(release_path(release))
+    end
   end
 
   describe '#show' do
@@ -133,7 +141,19 @@ RSpec.describe PlayerController, type: :controller do
       expect(body.dig('track', 'title')).to eq('Playable')
       expect(body.dig('track', 'artist')).to eq('Test Artist')
       expect(body.dig('track', 'data_src')).to include('active_storage')
+      expect(body.dig('track', 'release_url')).to eq(release_path(release))
       expect(session[:current_track_id]).to eq(track.id)
+    end
+
+    it 'returns the release of the resolved track, not of the session track' do
+      other_release = create(:release, :published, artist:, title: 'Other Release')
+      other_track = create(:track, release: other_release, title: 'Other', pos: 1, status: :published)
+      other_track.audio_file.attach(io: StringIO.new('fake audio'), filename: 'other.mp3')
+      session[:current_track_id] = track.id
+
+      get :show, params: { id: other_track.external_id }, format: :json
+
+      expect(response.parsed_body.dig('track', 'release_url')).to eq(release_path(other_release))
     end
 
     it 'resolves a track by its numeric id' do

@@ -49,7 +49,8 @@ class PlayerController < ApplicationController
             artist: @track.release.artist.title,
             title: @track.title,
             id: @track.id,
-            external_id: @track.external_id
+            external_id: @track.external_id,
+            release_url: release_path(@track.release)
           },
           status: :ok
         }
