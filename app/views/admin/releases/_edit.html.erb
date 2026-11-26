@@ -42,6 +42,8 @@
     </div>
 
     <h3><%= t('admin.release.tracks') %></h3>
+    <p class="admin-field-hint"><%= t('admin.release.fields.tracks_hint',
+                                       default: 'Drag the handle on the left to reorder. Track numbers are updated automatically.') %></p>
     <div class="admin-bulk-bar">
       <label class="checkbox-label">
         <input type="checkbox" onclick="document.querySelectorAll('.track-bulk-checkbox').forEach(function(cb){ cb.checked = this.checked; }.bind(this))">
@@ -55,9 +57,20 @@
       </select>
       <%= form.submit t('admin.bulk.apply', default: 'Apply'), name: 'bulk_apply' %>
     </div>
-    <div id="tracks" class="admin-edit-tracks">
+    <div id="tracks" class="admin-edit-tracks" data-controller="track-sort">
       <%= form.fields_for :tracks, @release.tracks.by_position do |track_form| %>
-        <div class="track-fields track-fields--<%= track_form.object.status %>">
+        <div class="track-fields track-fields--<%= track_form.object.status %>"
+             data-track-sort-target="row"
+             data-action="dragover->track-sort#dragOver drop->track-sort#drop">
+          <div class="track-field track-field--drag">
+            <button type="button" class="track-drag-handle" draggable="true"
+                    title="<%= t('admin.release.fields.track_drag', default: 'Drag to reorder') %>"
+                    aria-label="<%= t('admin.release.fields.track_drag', default: 'Drag to reorder') %>"
+                    data-track-sort-target="handle"
+                    data-action="dragstart->track-sort#dragStart dragend->track-sort#dragEnd keydown->track-sort#moveWithKeyboard">
+              <i class="fa-solid fa-grip-vertical" aria-hidden="true"></i>
+            </button>
+          </div>
           <div class="track-field track-field--select">
             <input type="checkbox" name="track_ids[]" value="<%= track_form.object.id %>" class="track-bulk-checkbox">
           </div>
@@ -67,7 +80,8 @@
           </div>
           <div class="track-field track-field--pos">
             <%= track_form.label :pos, t('admin.release.fields.track_pos') %>
-            <%= track_form.number_field :pos %>
+            <%= track_form.number_field :pos,
+                                        data: { track_sort_target: 'pos', action: 'change->track-sort#posChanged' } %>
           </div>
           <div class="track-field track-field--status">
             <%= track_form.label :status, t('admin.release.fields.track_status') %>

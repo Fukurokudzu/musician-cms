@@ -300,6 +300,7 @@ en:
       flash:
         uploaded: "Release uploaded"
         updated: "Release updated"
+        invalid_track_order: "Track numbers must be unique — fix the duplicate positions and save again."
         deleted: "Release deleted"
         delete_failed: "Could not delete release"
         no_track_file: "Select at least one audio file"
@@ -322,6 +323,8 @@ en:
         track_title: "Title"
         track_pos: "Position"
         track_status: "Status"
+        track_drag: "Drag to reorder"
+        tracks_hint: "Drag the handle on the left to reorder. Track numbers are updated automatically."
 
     posts:
       new: "New post"

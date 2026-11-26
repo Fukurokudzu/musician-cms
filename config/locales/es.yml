@@ -271,6 +271,7 @@ es:
       flash:
         uploaded: "Lanzamiento subido"
         updated: "Lanzamiento actualizado"
+        invalid_track_order: "Los números de pista deben ser únicos — corrige las posiciones duplicadas y guarda de nuevo."
         deleted: "Lanzamiento eliminado"
         delete_failed: "No se pudo eliminar el lanzamiento"
         no_track_file: "Selecciona al menos un archivo de audio"
@@ -293,6 +294,8 @@ es:
         track_title: "Título"
         track_pos: "Posición"
         track_status: "Estado"
+        track_drag: "Arrastrar para reordenar"
+        tracks_hint: "Arrastre el control de la izquierda para reordenar. Los números de pista se actualizan automáticamente."
 
     posts:
       new: "Nueva entrada"

@@ -138,15 +138,28 @@ module Admin
     end
 
     def update
-      if @release.update(release_params)
+      attrs = release_params
+
+      if invalid_track_order?(attrs[:tracks_attributes])
+        AuditLogger.log(action: 'release.update_failed', target: @release, request:,
+                        metadata: { release: @release&.title, error: 'duplicate track positions' })
+        flash.now[:error] = t('admin.release.flash.invalid_track_order')
+        render turbo_stream: [
+          turbo_stream.update('admin_body', partial: 'edit'),
+          turbo_stream.update('flash', partial: 'layouts/flash')
+        ], status: :unprocessable_entity
+        return
+      end
+
+      if @release.update(attrs)
         AuditLogger.log(action: 'release.updated', target: @release, request:,
-                        metadata: { release: @release.title, changes: release_params.keys,
+                        metadata: { release: @release.title, changes: attrs.keys,
                                     bulk_apply: params[:bulk_apply].present? })
         if params[:bulk_apply].present?
-          attrs = bulk_track_attributes
-          attrs = { status: params[:bulk_status] } if attrs.blank? && params[:bulk_status].present?
-          if attrs.present?
-            @release.tracks.where(id: Array(params[:track_ids])).find_each { |track| track.update!(attrs) }
+          bulk_attrs = bulk_track_attributes
+          bulk_attrs = { status: params[:bulk_status] } if bulk_attrs.blank? && params[:bulk_status].present?
+          if bulk_attrs.present?
+            @release.tracks.where(id: Array(params[:track_ids])).find_each { |track| track.update!(bulk_attrs) }
           end
           flash.now[:success] = t('admin.release.flash.updated')
           render turbo_stream: [
@@ -181,7 +194,9 @@ module Admin
 
     def bulk_track_attributes
       attrs = {}
-      top = params.permit(:title, :pos, :status)
+      # Only look at the keys we actually use, otherwise permit() logs every
+      # other request parameter (_method, release, id, ...) as unpermitted.
+      top = params.slice(:title, :pos, :status).permit(:title, :pos, :status)
       attrs.merge!(top.to_h)
       attrs.merge!(params.require(:track).permit(:title, :pos, :status).to_h) if params[:track].present?
       attrs.delete_if { |_, value| value.nil? || (value.is_a?(String) && value.blank?) }
@@ -192,6 +207,29 @@ module Admin
           (value == 'false' ? false : value)
         end
       end
+    end
+
+    # Duplicate positions make the visible order ambiguous. The edit form
+    # renumbers rows on drag, but a request can still arrive with duplicates
+    # (older data, JS disabled, bulk edit), so reject it and let the standard
+    # error toast explain what needs fixing.
+    def invalid_track_order?(attributes)
+      return false if attributes.blank?
+
+      positions = []
+      attributes.each_value do |track_attrs|
+        next if track_attrs.blank? || ActiveModel::Type::Boolean.new.cast(track_attrs[:_destroy])
+
+        raw = track_attrs[:pos]
+        next if raw.blank? # nil is valid: Track.by_position lists it last
+
+        position = Integer(raw, exception: false)
+        return true if position.nil?
+
+        positions << position
+      end
+
+      positions.uniq.length != positions.length
     end
 
     def bulk_release_attributes

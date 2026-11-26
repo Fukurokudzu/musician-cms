@@ -271,6 +271,7 @@ de:
       flash:
         uploaded: "Release hochgeladen"
         updated: "Release aktualisiert"
+        invalid_track_order: "Titelpositionen müssen eindeutig sein — korrigiere die doppelten Nummern und speichere erneut."
         deleted: "Release gelöscht"
         delete_failed: "Release konnte nicht gelöscht werden"
         no_track_file: "Wähle mindestens eine Audiodatei aus"
@@ -293,6 +294,8 @@ de:
         track_title: "Titel"
         track_pos: "Position"
         track_status: "Status"
+        track_drag: "Zum Sortieren ziehen"
+        tracks_hint: "Ziehen Sie den Griff links, um die Reihenfolge zu ändern. Die Titelnummern werden automatisch aktualisiert."
 
     posts:
       new: "Neuer Beitrag"

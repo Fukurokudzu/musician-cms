@@ -271,6 +271,7 @@ fr:
       flash:
         uploaded: "Sortie téléversée"
         updated: "Sortie mise à jour"
+        invalid_track_order: "Les numéros de pistes doivent être uniques — corrigez les positions en double et enregistrez à nouveau."
         deleted: "Sortie supprimée"
         delete_failed: "Impossible de supprimer la sortie"
         no_track_file: "Sélectionnez au moins un fichier audio"
@@ -293,6 +294,8 @@ fr:
         track_title: "Titre"
         track_pos: "Position"
         track_status: "Statut"
+        track_drag: "Glisser pour réorganiser"
+        tracks_hint: "Glissez la poignée à gauche pour réorganiser. Les numéros de pistes sont mis à jour automatiquement."
 
     posts:
       new: "Nouvel article"

@@ -145,6 +145,27 @@ RSpec.describe 'Admin::Releases', type: :request do
     end
   end
 
+  describe 'GET /admin/releases/:id/edit' do
+    let(:artist) { create(:artist, title: 'Fukurokudzu') }
+    let(:release) { create(:release, artist:, title: 'Sortable Album', status: :draft) }
+    let!(:track) { release.tracks.create!(title: 'First', pos: 1) }
+
+    before do
+      post sessions_path, params: { admin_email: Setting.admin_email, admin_password: 'admin' }
+    end
+
+    it 'renders a drag handle and the track sorting hooks' do
+      get edit_admin_release_path(release), as: :turbo_stream
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('data-controller="track-sort"')
+      expect(response.body).to include('data-track-sort-target="row"')
+      expect(response.body).to include('data-track-sort-target="handle"')
+      expect(response.body).to include('data-track-sort-target="pos"')
+      expect(response.body).to include('fa-grip-vertical')
+    end
+  end
+
   describe 'PATCH /admin/releases/:id' do
     let(:artist) { create(:artist, title: 'Fukurokudzu') }
     let(:release) { create(:release, artist:, title: 'Original Album', status: :draft) }
@@ -189,6 +210,35 @@ RSpec.describe 'Admin::Releases', type: :request do
       expect(first_track.status).to eq('published')
       expect(Track.exists?(second_track.id)).to be(false)
       expect(release.reload.tracks.count).to eq(1)
+    end
+
+    it 'rejects duplicate track positions with an error toast' do
+      patch admin_release_path(release), params: {
+        release: {
+          tracks_attributes: {
+            '0' => { id: first_track.id, pos: 1 },
+            '1' => { id: second_track.id, pos: 1 }
+          }
+        }
+      }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include('Track numbers must be unique')
+      expect(first_track.reload.title).to eq('First')
+      expect(second_track.reload.title).to eq('Second')
+    end
+
+    it 'does not log unpermitted top-level parameters on a bulk apply request' do
+      allow(Rails.logger).to receive(:warn)
+
+      patch admin_release_path(release), params: {
+        release: { title: 'Bulk Title' },
+        bulk_status: '',
+        bulk_apply: 'Apply'
+      }
+
+      expect(response).to have_http_status(:ok)
+      expect(Rails.logger).not_to have_received(:warn).with(/Unpermitted parameters/)
     end
 
     it 'attaches a cover when the release has none' do
