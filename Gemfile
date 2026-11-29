@@ -93,5 +93,6 @@ gem 'fast_excel', '~> 0.6.1'
 
 gem 'csv', '~> 3.3'
 
+gem 'crawler_detect', '~> 1.2'
 gem 'rotp', '~> 6.4'
 gem 'rqrcode', '~> 3.2'

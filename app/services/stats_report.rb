@@ -12,8 +12,10 @@ class StatsReport
   TOP_COUNTRIES = 15
 
   TrackRow = Data.define(:id, :title, :release_id, :release_title, :period_plays, :total_plays)
-  ReleaseRow = Data.define(:id, :title, :period_downloads, :total_downloads)
-  CountryRow = Data.define(:country_code, :country_name, :plays, :downloads, :unique_listeners)
+  ReleaseRow = Data.define(:id, :title, :period_downloads, :period_downloads_human, :period_downloads_bots,
+                           :total_downloads, :total_downloads_human, :total_downloads_bots)
+  CountryRow = Data.define(:country_code, :country_name, :plays, :downloads, :downloads_human, :downloads_bots,
+                           :unique_listeners)
 
   attr_reader :range, :page, :dpage, :sort, :dir, :dsort, :ddir
 
@@ -43,22 +45,33 @@ class StatsReport
     @total_plays_by_release ||= StatEvent.plays.group(:release_id).count
   end
 
-  def total_downloads_by_release
-    @total_downloads_by_release ||= StatEvent.downloads.group(:release_id).count
+  # { total:, human:, bots: } — each value is a { release_id => count } hash.
+  def period_download_counts
+    @period_download_counts ||= download_counts_by_release(downloads)
+  end
+
+  def total_download_counts
+    @total_download_counts ||= download_counts_by_release(StatEvent.downloads)
   end
 
   def period_days
     { '7' => 7, '30' => 30, '90' => 90, '365' => 365 }[range]
   end
 
+  # Headline counters. Downloads keep total/human/bot split; listeners and
+  # countries only count human events.
   def summary
     {
       plays_period: plays.count,
       downloads_period: downloads.count,
-      unique_listeners: plays.where.not(ip_hash: nil).distinct.count(:ip_hash),
-      countries_count: events.where.not(country_code: nil).distinct.count(:country_code),
+      downloads_period_human: downloads.human.count,
+      downloads_period_bots: downloads.bots.count,
+      unique_listeners: plays.human.where.not(ip_hash: nil).distinct.count(:ip_hash),
+      countries_count: events.human.where.not(country_code: nil).distinct.count(:country_code),
       plays_all_time: StatEvent.plays.count,
-      downloads_all_time: StatEvent.downloads.count
+      downloads_all_time: StatEvent.downloads.count,
+      downloads_all_time_human: StatEvent.downloads.human.count,
+      downloads_all_time_bots: StatEvent.downloads.bots.count
     }
   end
 
@@ -82,30 +95,37 @@ class StatsReport
   end
 
   # Continuous buckets (days, or months for very long spans) for the line chart.
-  # Returns [{key:, label:, plays:, downloads:}]
+  # Returns [{key:, label:, plays:, downloads:, downloads_human:, downloads_bots:}]
   def daily_series
     @daily_series ||= begin
       monthly = use_months?
       buckets = bucket_range(monthly)
 
       group_expr = monthly ? "date_trunc('month', created_at)" : "date_trunc('day', created_at)"
+      count_by_bucket = lambda do |scope|
+        scope.group(Arel.sql(group_expr)).count.transform_keys { |t| bucket_key(t, monthly) }
+      end
 
-      plays_by_bucket = plays.group(Arel.sql(group_expr)).count.transform_keys { |t| bucket_key(t, monthly) }
-      downloads_by_bucket = downloads.group(Arel.sql(group_expr)).count.transform_keys { |t| bucket_key(t, monthly) }
+      plays_by_bucket = count_by_bucket.call(plays)
+      downloads_by_bucket = count_by_bucket.call(downloads)
+      human_downloads_by_bucket = count_by_bucket.call(downloads.human)
+      bot_downloads_by_bucket = count_by_bucket.call(downloads.bots)
 
       buckets.map do |key|
         {
           key:,
           label: bucket_label(key, monthly),
           plays: plays_by_bucket[key] || 0,
-          downloads: downloads_by_bucket[key] || 0
+          downloads: downloads_by_bucket[key] || 0,
+          downloads_human: human_downloads_by_bucket[key] || 0,
+          downloads_bots: bot_downloads_by_bucket[key] || 0
         }
       end
     end
   end
 
   def max_series_value
-    daily_series.map { |row| [row[:plays], row[:downloads]].max }.max || 0
+    daily_series.map { |row| [row[:plays], row[:downloads_human]].max }.max || 0
   end
 
   # All tracks (even if never played), sorted by +sort+ and paginated.
@@ -130,6 +150,7 @@ class StatsReport
 
   def geo_rows(limit: TOP_COUNTRIES)
     counts = events.group(:country_code, :country_name, :kind).count
+    bot_download_counts = events.downloads.bots.group(:country_code).count
     # Unique visitors per country, counted across both plays and downloads:
     # a country that only produced downloads still has unique visitors.
     uniques = events.where.not(ip_hash: nil)
@@ -138,7 +159,11 @@ class StatsReport
                     .count(:ip_hash)
 
     by_country = Hash.new do |hash, code|
-      hash[code] = { country_code: code, country_name: code, plays: 0, downloads: 0, unique_listeners: 0 }
+      hash[code] = {
+        country_code: code, country_name: code,
+        plays: 0, downloads: 0, downloads_human: 0, downloads_bots: 0,
+        unique_listeners: 0
+      }
     end
 
     counts.each do |(code, name, kind), count|
@@ -146,6 +171,8 @@ class StatsReport
       row[:country_name] = name.presence || code
       row[kind == 'play' ? :plays : :downloads] += count
     end
+    bot_download_counts.each { |code, count| by_country[code][:downloads_bots] = count }
+    by_country.each_value { |row| row[:downloads_human] = row[:downloads] - row[:downloads_bots] }
     uniques.each { |code, count| by_country[code][:unique_listeners] = count }
 
     rows = by_country.values.map { |row| CountryRow.new(**row) }
@@ -203,6 +230,14 @@ class StatsReport
     monthly ? I18n.l(key, format: '%b %Y') : I18n.l(key, format: '%d.%m')
   end
 
+  def download_counts_by_release(scope)
+    {
+      total: scope.group(:release_id).count,
+      human: scope.human.group(:release_id).count,
+      bots: scope.bots.group(:release_id).count
+    }
+  end
+
   def sorted_track_rows
     @sorted_track_rows ||= begin
       period_counts = plays.group(:track_id).count
@@ -225,15 +260,19 @@ class StatsReport
 
   def sorted_release_rows
     @sorted_release_rows ||= begin
-      period_counts = downloads.group(:release_id).count
-      total_counts = total_downloads_by_release
+      period_counts = period_download_counts
+      total_counts = total_download_counts
 
       rows = Release.order(created_at: :desc, id: :desc).map do |release|
         ReleaseRow.new(
           id: release.id,
           title: release.title.to_s,
-          period_downloads: period_counts[release.id] || 0,
-          total_downloads: total_counts[release.id] || 0
+          period_downloads: period_counts[:total][release.id] || 0,
+          period_downloads_human: period_counts[:human][release.id] || 0,
+          period_downloads_bots: period_counts[:bots][release.id] || 0,
+          total_downloads: total_counts[:total][release.id] || 0,
+          total_downloads_human: total_counts[:human][release.id] || 0,
+          total_downloads_bots: total_counts[:bots][release.id] || 0
         )
       end
 
@@ -252,12 +291,14 @@ class StatsReport
     end
   end
 
+  # The visible download columns show human counts, so sort by those; the
+  # bot/total breakdown is secondary information.
   def release_sort_key
     lambda do |row, column|
       case column
       when 'release' then row.title.downcase
-      when 'period' then row.period_downloads
-      when 'total' then row.total_downloads
+      when 'period' then row.period_downloads_human
+      when 'total' then row.total_downloads_human
       end
     end
   end

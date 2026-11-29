@@ -45,10 +45,16 @@ module Admin
       tag.svg(viewBox: "0 0 #{width} #{height}", class: css_class, role: 'img',
               'aria-label': t('admin.stats.chart_aria')) do
         safe_join(grid_lines) +
-          tag.polyline(points: points[:downloads], class: 'stats-chart-line stats-chart-line-downloads', fill: 'none') +
+          tag.polyline(points: points[:downloads_human],
+                       class: 'stats-chart-line stats-chart-line-downloads', fill: 'none') +
           tag.polyline(points: points[:plays], class: 'stats-chart-line stats-chart-line-plays', fill: 'none') +
           safe_join(x_labels)
       end
+    end
+
+    # "N bots · M total" note shown next to human download counts.
+    def stats_downloads_meta(bots:, total:)
+      t('admin.stats.downloads_meta', bots: number_with_delimiter(bots), total: number_with_delimiter(total))
     end
 
     # Column header link for the sortable tables. Toggles direction when the

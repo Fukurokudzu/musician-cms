@@ -1,4 +1,5 @@
-# Records a public play or download into stat_events.
+# Records a public play or download into stat_events. Crawler user agents are
+# still stored, but flagged with is_bot so reports can show both scopes.
 #
 # stat_events is the single source of truth for statistics. Never raises:
 # stats collection must not take down playback or downloads when the database
@@ -34,6 +35,7 @@ class StatTracker
 
   def record
     geo = geo_lookup
+    user_agent = @request&.user_agent
 
     StatEvent.create!(
       kind: @kind,
@@ -46,6 +48,8 @@ class StatTracker
       country_code: geo&.country_code,
       country_name: geo&.country_name,
       ip_hash: @request ? self.class.ip_hash(@request.remote_ip) : nil,
+      user_agent: user_agent.presence,
+      is_bot: bot_agent?(user_agent),
       created_at: Time.current
     )
     true
@@ -55,6 +59,15 @@ class StatTracker
   end
 
   private
+
+  def bot_agent?(user_agent)
+    return false if user_agent.blank?
+
+    CrawlerDetect.is_crawler?(user_agent)
+  rescue StandardError => e
+    Rails.logger.warn("StatTracker: bot detection failed: #{e.class}: #{e.message}")
+    false
+  end
 
   def geo_lookup
     return nil unless @request

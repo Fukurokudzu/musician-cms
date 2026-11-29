@@ -71,6 +71,8 @@ RSpec.describe 'Admin statistics export', type: :request do
     expect(csv).to include('Export Artist')
     expect(csv).to include('Plays (total)')
     expect(csv).to include('Release date')
+    expect(csv).to include('Downloads (period, bots)')
+    expect(csv).to include('Downloads (all time, total)')
   end
 
   it 'generates an XLSX report the admin can download' do

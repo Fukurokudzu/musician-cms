@@ -1031,6 +1031,13 @@ main.admin-session .main-header {
   color: #6c757d;
 }
 
+.admin-stats-card-meta,
+.admin-stats-cell-meta {
+  font-size: 0.72rem;
+  color: #868e96;
+  font-variant-numeric: tabular-nums;
+}
+
 .admin-stats-legend {
   display: flex;
   gap: 1rem;
@@ -1156,6 +1163,22 @@ main.admin-session .main-header {
 .admin-stats-table td {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-stats-table td.stats-cell-with-meta {
+  white-space: normal;
+  overflow: visible;
+}
+
+.admin-stats-cell-value {
+  display: block;
+  text-align: right;
+}
+
+.admin-stats-cell-meta {
+  display: block;
+  line-height: 1.2;
   white-space: nowrap;
 }
 

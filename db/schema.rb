@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_21_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -123,6 +123,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120000) do
     t.string "country_name"
     t.string "ip_hash"
     t.datetime "created_at", null: false
+    t.text "user_agent"
+    t.boolean "is_bot", default: false, null: false
     t.index ["artist_id"], name: "index_stat_events_on_artist_id"
     t.index ["country_code"], name: "index_stat_events_on_country_code"
     t.index ["created_at"], name: "index_stat_events_on_created_at"
@@ -130,6 +132,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_21_120000) do
     t.index ["kind"], name: "index_stat_events_on_kind"
     t.index ["release_id"], name: "index_stat_events_on_release_id"
     t.index ["track_id"], name: "index_stat_events_on_track_id"
+    t.index ["is_bot"], name: "index_stat_events_on_is_bot"
+    t.index ["kind", "is_bot", "created_at"], name: "index_stat_events_on_kind_and_is_bot_and_created_at"
   end
 
   create_table "stats_exports", force: :cascade do |t|

@@ -27,8 +27,11 @@
         <span class="admin-stats-card-label"><%= t('admin.stats.summary.plays_period') %></span>
       </div>
       <div class="admin-stats-card">
-        <span class="admin-stats-card-value"><%= number_with_delimiter(summary[:downloads_period]) %></span>
+        <span class="admin-stats-card-value"><%= number_with_delimiter(summary[:downloads_period_human]) %></span>
         <span class="admin-stats-card-label"><%= t('admin.stats.summary.downloads_period') %></span>
+        <span class="admin-stats-card-meta">
+          <%= stats_downloads_meta(bots: summary[:downloads_period_bots], total: summary[:downloads_period]) %>
+        </span>
       </div>
       <div class="admin-stats-card">
         <span class="admin-stats-card-value"><%= number_with_delimiter(summary[:unique_listeners]) %></span>
@@ -43,8 +46,11 @@
         <span class="admin-stats-card-label"><%= t('admin.stats.summary.plays_all_time') %></span>
       </div>
       <div class="admin-stats-card">
-        <span class="admin-stats-card-value"><%= number_with_delimiter(summary[:downloads_all_time]) %></span>
+        <span class="admin-stats-card-value"><%= number_with_delimiter(summary[:downloads_all_time_human]) %></span>
         <span class="admin-stats-card-label"><%= t('admin.stats.summary.downloads_all_time') %></span>
+        <span class="admin-stats-card-meta">
+          <%= stats_downloads_meta(bots: summary[:downloads_all_time_bots], total: summary[:downloads_all_time]) %>
+        </span>
       </div>
     </div>
   </div>
@@ -180,8 +186,18 @@
             <% release_rows.each do |row| %>
               <tr>
                 <td class="stats-cell-title" title="<%= row.title %>"><%= link_to row.title, admin_release_path(row.id) %></td>
-                <td class="text-end" data-label="<%= period_label %>"><%= number_with_delimiter(row.period_downloads) %></td>
-                <td class="text-end" data-label="<%= t('admin.stats.columns.total') %>"><%= number_with_delimiter(row.total_downloads) %></td>
+                <td class="text-end stats-cell-with-meta" data-label="<%= period_label %>">
+                  <span class="admin-stats-cell-value">
+                    <%= number_with_delimiter(row.period_downloads_human) %>
+                    <span class="admin-stats-cell-meta"><%= stats_downloads_meta(bots: row.period_downloads_bots, total: row.period_downloads) %></span>
+                  </span>
+                </td>
+                <td class="text-end stats-cell-with-meta" data-label="<%= t('admin.stats.columns.total') %>">
+                  <span class="admin-stats-cell-value">
+                    <%= number_with_delimiter(row.total_downloads_human) %>
+                    <span class="admin-stats-cell-meta"><%= stats_downloads_meta(bots: row.total_downloads_bots, total: row.total_downloads) %></span>
+                  </span>
+                </td>
               </tr>
             <% end %>
           </tbody>
@@ -243,7 +259,12 @@
                   <% end %>
                 </td>
                 <td class="text-end" data-label="<%= t('admin.stats.columns.plays') %>"><%= number_with_delimiter(row.plays) %></td>
-                <td class="text-end" data-label="<%= t('admin.stats.columns.downloads') %>"><%= number_with_delimiter(row.downloads) %></td>
+                <td class="text-end stats-cell-with-meta" data-label="<%= t('admin.stats.columns.downloads') %>">
+                  <span class="admin-stats-cell-value">
+                    <%= number_with_delimiter(row.downloads_human) %>
+                    <span class="admin-stats-cell-meta"><%= stats_downloads_meta(bots: row.downloads_bots, total: row.downloads) %></span>
+                  </span>
+                </td>
                 <td class="text-end" data-label="<%= t('admin.stats.columns.unique') %>"><%= number_with_delimiter(row.unique_listeners) %></td>
               </tr>
             <% end %>

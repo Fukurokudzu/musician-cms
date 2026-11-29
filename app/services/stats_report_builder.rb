@@ -83,11 +83,15 @@ class StatsReportBuilder
       ['Range', range_label],
       ['Generated at', format_time(Time.current)],
       ['Plays (period)', summary[:plays_period]],
-      ['Downloads (period)', summary[:downloads_period]],
+      ['Downloads (period, human)', summary[:downloads_period_human]],
+      ['Downloads (period, bots)', summary[:downloads_period_bots]],
+      ['Downloads (period, total)', summary[:downloads_period]],
       ['Unique listeners (period)', summary[:unique_listeners]],
       ['Countries (period)', summary[:countries_count]],
       ['Plays (all time)', summary[:plays_all_time]],
-      ['Downloads (all time)', summary[:downloads_all_time]],
+      ['Downloads (all time, human)', summary[:downloads_all_time_human]],
+      ['Downloads (all time, bots)', summary[:downloads_all_time_bots]],
+      ['Downloads (all time, total)', summary[:downloads_all_time]],
       ['Tracks in library', Track.count],
       ['Releases in library', Release.count]
     ]
@@ -96,8 +100,10 @@ class StatsReportBuilder
   end
 
   def daily_section
-    headers = %w[Date Plays Downloads]
-    rows = @report.daily_series.map { |row| [row[:key].to_s, row[:plays], row[:downloads]] }
+    headers = ['Date', 'Plays', 'Downloads (human)', 'Downloads (bots)', 'Downloads (total)']
+    rows = @report.daily_series.map do |row|
+      [row[:key].to_s, row[:plays], row[:downloads_human], row[:downloads_bots], row[:downloads]]
+    end
     progress(35)
     { headers:, rows: }
   end
@@ -128,13 +134,14 @@ class StatsReportBuilder
   end
 
   def releases_section
-    period_downloads = downloads.group(:release_id).count
+    period_download_counts = @report.period_download_counts
+    total_download_counts = @report.total_download_counts
     period_plays = plays.group(:release_id).count
-    total_downloads = @report.total_downloads_by_release
     total_plays = @report.total_plays_by_release
 
-    headers = ['ID', 'Title', 'Artist', 'Status', 'Release date', 'Genre',
-               'ZIP download', 'Downloads (period)', 'Downloads (total)',
+    headers = ['ID', 'Title', 'Artist', 'Status', 'Release date', 'Genre', 'ZIP download',
+               'Downloads (period, human)', 'Downloads (period, bots)', 'Downloads (period, total)',
+               'Downloads (total, human)', 'Downloads (total, bots)', 'Downloads (total)',
                'Plays (period)', 'Plays (total)', 'Created at']
     rows = []
     Release.includes(:artist).order(:id).find_each do |release|
@@ -146,8 +153,12 @@ class StatsReportBuilder
         release.release_date&.iso8601,
         release.genre,
         release.allow_zip_download? ? 'yes' : 'no',
-        period_downloads[release.id] || 0,
-        total_downloads[release.id] || 0,
+        period_download_counts[:human][release.id] || 0,
+        period_download_counts[:bots][release.id] || 0,
+        period_download_counts[:total][release.id] || 0,
+        total_download_counts[:human][release.id] || 0,
+        total_download_counts[:bots][release.id] || 0,
+        total_download_counts[:total][release.id] || 0,
         period_plays[release.id] || 0,
         total_plays[release.id] || 0,
         format_time(release.created_at)
@@ -158,15 +169,17 @@ class StatsReportBuilder
   end
 
   def geo_section
-    headers = ['Country code', 'Country', 'Plays', 'Downloads', 'Unique listeners']
+    headers = ['Country code', 'Country', 'Plays',
+               'Downloads (human)', 'Downloads (bots)', 'Downloads (total)',
+               'Unique listeners']
     rows = if @report.geo_available?
              @report.geo_rows(limit: nil).map do |row|
                code = row.country_code.presence || ''
                name = row.country_name.presence || I18n.t('admin.stats.geo_unattributed')
-               [code, name, row.plays, row.downloads, row.unique_listeners]
+               [code, name, row.plays, row.downloads_human, row.downloads_bots, row.downloads, row.unique_listeners]
              end
            else
-             [['', I18n.t('admin.stats.geo_missing_db'), '', '', '']]
+             [['', I18n.t('admin.stats.geo_missing_db'), '', '', '', '', '']]
            end
     progress(90)
     { headers:, rows: }

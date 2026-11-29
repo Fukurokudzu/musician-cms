@@ -79,5 +79,48 @@ RSpec.describe StatsReport do
 
       expect(described_class.new(range: 'all').summary[:countries_count]).to eq(2)
     end
+
+    it 'separates human and bot downloads in full scope' do
+      create(:stat_event, :download, release:, artist:, created_at: 1.day.ago)
+      create(:stat_event, :download, :bot, release:, artist:, created_at: 1.day.ago)
+      create(:stat_event, :download, :bot, release:, artist:, created_at: 1.day.ago)
+
+      summary = described_class.new(range: 'all').summary
+
+      expect(summary[:downloads_period]).to eq(3)
+      expect(summary[:downloads_period_human]).to eq(1)
+      expect(summary[:downloads_period_bots]).to eq(2)
+      expect(summary[:downloads_all_time]).to eq(3)
+      expect(summary[:downloads_all_time_human]).to eq(1)
+      expect(summary[:downloads_all_time_bots]).to eq(2)
+    end
+  end
+
+  describe 'bot filtering' do
+    let(:artist) { create(:artist) }
+    let!(:release) { create(:release, artist:, title: 'Bot release') }
+
+    it 'keeps release download totals split by human and bot' do
+      create(:stat_event, :download, release:, artist:, created_at: 1.day.ago)
+      create_list(:stat_event, 2, :download, :bot, release:, artist:, created_at: 1.day.ago)
+
+      row = described_class.new(range: 'all').release_page.first
+
+      expect(row.period_downloads).to eq(3)
+      expect(row.period_downloads_human).to eq(1)
+      expect(row.period_downloads_bots).to eq(2)
+    end
+
+    it 'reports bot downloads separately in geo rows' do
+      attrs = { release:, artist:, country_code: 'RS', country_name: 'Serbia', created_at: 1.day.ago }
+      create(:stat_event, :download, **attrs)
+      create(:stat_event, :download, :bot, **attrs)
+
+      row = described_class.new(range: 'all').geo_rows(limit: nil).find { |r| r.country_code == 'RS' }
+
+      expect(row.downloads).to eq(2)
+      expect(row.downloads_human).to eq(1)
+      expect(row.downloads_bots).to eq(1)
+    end
   end
 end

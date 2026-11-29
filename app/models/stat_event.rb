@@ -13,6 +13,8 @@ class StatEvent < ApplicationRecord
 
   scope :plays, -> { where(kind: 'play') }
   scope :downloads, -> { where(kind: 'download') }
+  scope :human, -> { where(is_bot: false) }
+  scope :bots, -> { where(is_bot: true) }
   scope :recent_first, -> { order(created_at: :desc) }
 
   # `range` is one of RANGES keys or 'all'.

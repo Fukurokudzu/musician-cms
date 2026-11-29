@@ -15,6 +15,8 @@ class ReleasesController < ApplicationController
 
     blob = ReleaseZipCache.new(@release).blob
     StatTracker.record_download(release: @release, request: request)
+    # Keep crawlers from indexing or following the ZIP itself.
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     send_data blob.download,
               filename: blob.filename.to_s.delete_prefix("#{@release.zip_version}--"),
               type: 'application/zip',

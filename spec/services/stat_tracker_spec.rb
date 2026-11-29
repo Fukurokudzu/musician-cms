@@ -24,6 +24,20 @@ RSpec.describe StatTracker do
       expect(event.artist_title).to eq('Tracker Artist')
       expect(event.ip_hash).to eq(described_class.ip_hash('203.0.113.10'))
       expect(event.ip_hash).not_to include('203.0.113.10')
+      expect(event.user_agent).to eq('RSpec')
+      expect(event.is_bot).to be(false)
+    end
+
+    it 'marks bot user agents and still records the event' do
+      request = fake_request(user_agent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)')
+
+      expect do
+        described_class.record_play(track:, request:)
+      end.to change(StatEvent.plays, :count).by(1)
+
+      event = StatEvent.plays.last
+      expect(event.is_bot).to be(true)
+      expect(event.user_agent).to include('Googlebot')
     end
 
     it 'stores the country when GeoIp resolves one' do
