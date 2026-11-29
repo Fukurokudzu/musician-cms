@@ -38,9 +38,11 @@ class Track < ApplicationRecord
   def update_duration!
     return unless audio_file.attached?
 
-    file_path = ActiveStorage::Blob.service.send(:path_for, audio_file.key)
-    audio = WahWah.open(file_path)
-    self.duration = audio.duration.round
+    # Attached#open works with every Active Storage service (path_for is
+    # DiskService-only), and cleans up the temporary file for remote ones.
+    audio_file.open do |file|
+      self.duration = WahWah.open(file).duration.round
+    end
     save
   rescue WahWah::WahWahArgumentError => e
     Rails.logger.warn("[Track##{id}] could not read duration from audio_file: #{e.message}")

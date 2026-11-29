@@ -105,6 +105,9 @@ ru:
         theme: "Тема"
         library: "Библиотека"
         blog: "Блог"
+        upload: "Загрузки"
+        stats: "Статистика"
+        logs: "Журналы"
       columns:
         time: "Время"
         action: "Действие"

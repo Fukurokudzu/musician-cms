@@ -86,6 +86,16 @@ RSpec.describe Track, type: :model do
       expect(track.reload.duration).to eq(91)
     end
 
+    it 'passes an IO to WahWah instead of assuming a local disk path' do
+      track = create(:track, release: create(:release, artist:), duration: nil)
+      track.audio_file.attach(io: StringIO.new('audio-bytes'), filename: 'song.mp3')
+      allow(WahWah).to receive(:open).and_return(double(duration: 90.6))
+
+      track.duration_formatted
+
+      expect(WahWah).to have_received(:open).with(respond_to(:read))
+    end
+
     it 'returns a placeholder when the attached audio cannot be read' do
       track = create(:track, release: create(:release, artist:), duration: nil)
       track.audio_file.attach(io: StringIO.new('not-audio'), filename: 'song.mp3')

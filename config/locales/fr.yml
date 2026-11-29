@@ -105,6 +105,9 @@ fr:
         theme: "Thème"
         library: "Bibliothèque"
         blog: "Blog"
+        upload: "Téléversements"
+        stats: "Statistiques"
+        logs: "Journaux"
       columns:
         time: "Heure"
         action: "Action"

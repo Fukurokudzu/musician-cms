@@ -134,6 +134,9 @@ en:
         theme: "Theme"
         library: "Library"
         blog: "Blog"
+        upload: "Uploads"
+        stats: "Statistics"
+        logs: "Logs"
       columns:
         time: "Time"
         action: "Action"

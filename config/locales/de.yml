@@ -105,6 +105,9 @@ de:
         theme: "Theme"
         library: "Bibliothek"
         blog: "Blog"
+        upload: "Uploads"
+        stats: "Statistik"
+        logs: "Protokolle"
       columns:
         time: "Zeit"
         action: "Aktion"

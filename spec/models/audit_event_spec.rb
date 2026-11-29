@@ -30,5 +30,25 @@ RSpec.describe AuditEvent, type: :model do
       expect(AuditEvent.of_category('auth').pluck(:action)).to eq(['auth.sign_in'])
       expect(AuditEvent.of_category('bogus').count).to eq(2)
     end
+
+    it 'covers the stats, logs and upload actions written by AuditLogger' do
+      AuditEvent.create!(action: 'stats.export_completed')
+      AuditEvent.create!(action: 'logs.audit_cleared')
+      AuditEvent.create!(action: 'upload.image')
+
+      expect(AuditEvent.of_category('stats').pluck(:action)).to eq(['stats.export_completed'])
+      expect(AuditEvent.of_category('logs').pluck(:action)).to eq(['logs.audit_cleared'])
+      expect(AuditEvent.of_category('upload').pluck(:action)).to eq(['upload.image'])
+    end
+
+    it 'has a label for every category in every locale' do
+      I18n.available_locales.each do |locale|
+        described_class::CATEGORIES.each do |category|
+          label = I18n.t("admin.logs.categories.#{category}", locale:)
+
+          expect(label).not_to include('translation missing')
+        end
+      end
+    end
   end
 end
