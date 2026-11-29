@@ -79,10 +79,15 @@ class Release < ApplicationRecord
   # shows published tracks publicly). Returns the created tracks,
   # empty when nothing usable was uploaded.
   def add_tracks!(files, after_pos: 0)
-    Array(files).select { |file| file.respond_to?(:original_filename) }.each_with_index.map do |file, index|
-      title = Track.title_from_filename(file.original_filename, artist: artist.title)
-      tracks.create!(title:, auto_title: title, pos: after_pos + index + 1, status:) do |track|
-        track.audio_file.attach(file)
+    # A failed upload must not leave half the files imported: both callers
+    # report the failure to the user, who would otherwise retry and duplicate
+    # the tracks that were already created.
+    transaction do
+      Array(files).select { |file| file.respond_to?(:original_filename) }.each_with_index.map do |file, index|
+        title = Track.title_from_filename(file.original_filename, artist: artist.title)
+        tracks.create!(title:, auto_title: title, pos: after_pos + index + 1, status:) do |track|
+          track.audio_file.attach(file)
+        end
       end
     end
   end

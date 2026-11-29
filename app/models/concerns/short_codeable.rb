@@ -3,6 +3,7 @@ module ShortCodeable
 
   included do
     before_validation :generate_external_id, on: :create
+    validates :external_id, uniqueness: true, allow_nil: true
   end
 
   def to_param

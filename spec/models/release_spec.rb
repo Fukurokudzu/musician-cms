@@ -158,6 +158,21 @@ RSpec.describe Release, type: :model do
       expect(release.add_tracks!([''])).to eq([])
       expect(release.tracks).to be_empty
     end
+
+    it 'rolls back earlier tracks when a later file fails' do
+      release = create(:release, artist:)
+      calls = 0
+      allow(Track).to receive(:title_from_filename) do |_filename, **|
+        calls += 1
+        raise 'bad file' if calls == 2
+
+        'Track'
+      end
+
+      expect { release.add_tracks!([uploaded_audio('first.mp3'), uploaded_audio('second.mp3')]) }
+        .to raise_error('bad file')
+      expect(release.tracks.reload).to be_empty
+    end
   end
 
   describe '#artists' do

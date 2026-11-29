@@ -1,6 +1,9 @@
 class FakerTitle
   def title
-    adjective = Faker::Adjective.unique.positive.capitalize
+    # Plain draw, not Faker's global `unique` generator: that would consume a
+    # finite list for the whole process and eventually break blank-title
+    # creates with RetryLimitExceeded. Repeats are harmless here.
+    adjective = Faker::Adjective.positive.capitalize
     faker_names = [
       Faker::Creature::Animal.name,
       Faker::Games::Overwatch.hero,

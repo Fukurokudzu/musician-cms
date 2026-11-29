@@ -23,8 +23,10 @@ class Track < ApplicationRecord
   }
 
   # All screens list tracks in the same order: by position, tracks without a
-  # position come last, ties are broken by creation order.
-  scope :by_position, -> { order(Arel.sql('COALESCE(pos, 999999) ASC'), :id) }
+  # position come last, ties are broken by creation order. `pos IS NULL` keeps
+  # the nulls last for any position value (a COALESCE sentinel could be
+  # outgrown by a large pos).
+  scope :by_position, -> { order(Arel.sql('pos IS NULL ASC'), :pos, :id) }
 
   def duration_formatted
     update_duration! unless duration
@@ -44,8 +46,10 @@ class Track < ApplicationRecord
       self.duration = WahWah.open(file).duration.round
     end
     save
-  rescue WahWah::WahWahArgumentError => e
-    Rails.logger.warn("[Track##{id}] could not read duration from audio_file: #{e.message}")
+  rescue StandardError => e
+    # Lazy duration is only a display cache: a missing blob or corrupt audio
+    # must not take down the public release page that calls duration_formatted.
+    Rails.logger.warn("[Track##{id}] could not read duration from audio_file: #{e.class}: #{e.message}")
     nil
   end
 

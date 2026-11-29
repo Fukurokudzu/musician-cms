@@ -65,6 +65,25 @@ RSpec.describe Track, type: :model do
     end
   end
 
+  describe '.by_position' do
+    let(:release) { create(:release, artist:) }
+
+    it 'puts position-less tracks last even when a position is very large' do
+      missing = create(:track, release:, pos: nil)
+      last = create(:track, release:, pos: 1_000_000)
+      first = create(:track, release:, pos: 1)
+
+      expect(release.tracks.by_position).to eq([first, last, missing])
+    end
+
+    it 'breaks ties by creation order' do
+      first = create(:track, release:, pos: 1)
+      second = create(:track, release:, pos: 1)
+
+      expect(release.tracks.by_position).to eq([first, second])
+    end
+  end
+
   describe '#duration_formatted' do
     it 'formats a stored duration' do
       expect(create(:track, release: create(:release, artist:), duration: 90).duration_formatted).to eq('1:30')
@@ -100,6 +119,15 @@ RSpec.describe Track, type: :model do
       track = create(:track, release: create(:release, artist:), duration: nil)
       track.audio_file.attach(io: StringIO.new('not-audio'), filename: 'song.mp3')
       allow(WahWah).to receive(:open).and_raise(WahWah::WahWahArgumentError, 'No supported format found')
+
+      expect(track.duration_formatted).to eq('--:--')
+      expect(track.reload.duration).to be_nil
+    end
+
+    it 'returns a placeholder when the attached blob is missing' do
+      track = create(:track, release: create(:release, artist:), duration: nil)
+      track.audio_file.attach(io: StringIO.new('audio-bytes'), filename: 'song.mp3')
+      allow(ActiveStorage::Blob.service).to receive(:open).and_raise(ActiveStorage::FileNotFoundError)
 
       expect(track.duration_formatted).to eq('--:--')
       expect(track.reload.duration).to be_nil

@@ -16,6 +16,14 @@ RSpec.describe ShortCodeable, type: :model do
     expect(track.external_id).to match(/\A[A-Za-z0-9]{8}\z/)
   end
 
+  it 'rejects an explicitly duplicated code with a validation error' do
+    create(:artist, external_id: 'abcdefgh')
+    duplicate = build(:artist, external_id: 'abcdefgh')
+
+    expect(duplicate).not_to be_valid
+    expect(duplicate.errors[:external_id]).to be_present
+  end
+
   it 'does not overwrite an existing code' do
     artist = create(:artist)
     artist.update!(title: 'Renamed')
