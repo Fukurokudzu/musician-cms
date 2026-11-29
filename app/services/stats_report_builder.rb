@@ -40,11 +40,11 @@ class StatsReportBuilder
     csv = CSV.generate(encoding: 'UTF-8') do |out|
       out << ['Musician CMS — statistics report']
       out << []
-      sections.each do |name, section|
+      sections.each_with_index do |(name, section), index|
+        out << [] if index.positive?
         out << [name]
         out << section[:headers]
         section[:rows].each { |row| out << row }
-        out << []
       end
     end
     "\uFEFF#{csv}" # BOM so Excel opens the UTF-8 correctly

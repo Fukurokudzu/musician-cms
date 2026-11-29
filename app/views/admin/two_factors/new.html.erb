@@ -3,8 +3,8 @@
   <p><%= t('two_factor.setup_hint', default: 'Scan the QR code with an authenticator app, or enter the key manually.') %></p>
 
   <div class="two-factor-qr mb-3">
-    <img src="<%= @qr_data_uri %>" width="220" height="220"
-         alt="<%= t('two_factor.qr_alt', default: 'Two-factor authentication QR code') %>">
+    <%= image_tag @qr_data_uri, width: 220, height: 220,
+                  alt: t('two_factor.qr_alt', default: 'Two-factor authentication QR code') %>
   </div>
 
   <p><%= t('two_factor.manual_key', default: 'Manual key') %>: <code><%= @secret %></code></p>
@@ -17,7 +17,7 @@
     </div>
 
     <div class="actions mb-3">
-      <%= f.submit t('two_factor.confirm', default: 'Confirm'), class: :'btn btn-primary' %>
+      <%= f.submit t('two_factor.confirm', default: 'Confirm'), class: 'btn btn-primary' %>
       <%= link_to t('two_factor.cancel', default: 'Cancel'), admin_path, class: 'btn btn-link' %>
     </div>
   <% end %>

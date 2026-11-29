@@ -24,7 +24,7 @@ class TwoFactor
     end
 
     def provisioning_uri(secret, email: Setting.admin_email)
-      ROTP::TOTP.new(secret, issuer: ISSUER).provisioning_uri(email)
+      ROTP::TOTP.new(secret, issuer: Setting.page_title.presence || ISSUER).provisioning_uri(email)
     end
 
     # SVG QR code as a data URI, so the view can use a plain image_tag and
@@ -75,6 +75,7 @@ class TwoFactor
         Setting.totp_secret = ''
         Setting.totp_recovery_codes = ''
       end
+      Setting.clear_cache
     end
 
     # Consumes a recovery code if it matches; each code works exactly once.

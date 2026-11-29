@@ -21,11 +21,13 @@ module AdminHelper
   }.freeze
 
   def recent_auth_events(limit: 5)
-    @recent_auth_events ||= AuditEvent.where(action: RECENT_AUTH_ACTIONS).recent.limit(limit).to_a
+    AuditEvent.where(action: RECENT_AUTH_ACTIONS).recent.limit(limit).to_a
   end
 
   def auth_event_label(action)
-    key = AUTH_EVENT_LABELS.fetch(action, 'failed')
+    key = AUTH_EVENT_LABELS[action]
+    return action.humanize if key.nil?
+
     t("admin.system.auth.events.#{key}", default: key.humanize)
   end
 

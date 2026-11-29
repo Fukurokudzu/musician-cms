@@ -93,17 +93,19 @@ class ApplicationController < ActionController::Base
     (record || error).errors.full_messages
   end
 
-  def auth_error_message(error)
+  # Shared by the settings form and first-run setup; +scope+ selects the
+  # locale namespace ('admin.system' or 'setup.errors').
+  def auth_error_message(error, scope: 'admin.system')
     case error
     when Auth::PasswordTooShort
-      t('admin.system.password_too_short', min: Auth::MIN_PASSWORD_LENGTH,
-                                           default: "Password must be at least #{Auth::MIN_PASSWORD_LENGTH} characters")
+      t("#{scope}.password_too_short", min: Auth::MIN_PASSWORD_LENGTH,
+                                       default: "Password must be at least #{Auth::MIN_PASSWORD_LENGTH} characters")
     when Auth::PasswordMismatch
-      t('admin.system.password_mismatch', default: 'Passwords do not match')
+      t("#{scope}.password_mismatch", default: 'Passwords do not match')
     when Auth::EmailRequired
-      t('admin.system.email_required', default: 'Email is required')
+      t("#{scope}.email_required", default: 'Email is required')
     when Auth::InvalidEmail
-      t('admin.system.email_invalid', default: 'Email is invalid')
+      t("#{scope}.email_invalid", default: 'Email is invalid')
     else
       error.message
     end

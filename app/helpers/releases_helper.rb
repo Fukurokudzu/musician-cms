@@ -31,6 +31,15 @@ module ReleasesHelper
     image_tag cover, **fallback_options
   end
 
+  # The public play counter is optional and can be limited to popular releases.
+  def release_plays_visible?(plays_count)
+    case Setting.release_plays_visibility
+    when 'visible' then true
+    when 'visible_if_gt_1000' then plays_count.to_i > 1000
+    else false
+    end
+  end
+
   private
 
   def variant_for(cover, size)

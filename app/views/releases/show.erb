@@ -19,7 +19,7 @@
       <p>
         <%= t('release.show.tracks_count').downcase %> <%= @tracks.count %>,
         <%= t('release.show.duration').downcase %> <%= @release.duration_humanized(published: true) %>
-        <% if Setting.release_plays_visibility == 'visible' || (Setting.release_plays_visibility == 'visible_if_gt_1000' && @release_plays_count.to_i > 1000) %>
+        <% if release_plays_visible?(@release_plays_count) %>
           , <%= t('release.show.plays').downcase %> <%= @release_plays_count %>
         <% end %>
       </p>

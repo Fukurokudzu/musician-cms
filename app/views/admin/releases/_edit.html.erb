@@ -80,7 +80,7 @@
           </div>
           <div class="track-field track-field--pos">
             <%= track_form.label :pos, t('admin.release.fields.track_pos') %>
-            <%= track_form.number_field :pos,
+            <%= track_form.number_field :pos, min: 1,
                                         data: { track_sort_target: 'pos', action: 'change->track-sort#posChanged' } %>
           </div>
           <div class="track-field track-field--status">

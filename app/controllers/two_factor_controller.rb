@@ -65,8 +65,10 @@ class TwoFactorController < ApplicationController
     if session.delete(:two_factor_recovery_used)
       AuditLogger.log(action: 'auth.recovery_code_used', actor: Setting.admin_email, request:)
     end
-    AuditLogger.log(action: 'auth.two_factor_success', actor: Setting.admin_email, request:)
-    AuditLogger.log(action: 'auth.sign_in', actor: Setting.admin_email, request:)
+    # One sign-in event, marked as 2FA so the audit trail keeps the detail
+    # without listing the same login twice in "Recent sign-ins".
+    AuditLogger.log(action: 'auth.sign_in', actor: Setting.admin_email, request:,
+                    metadata: { two_factor: true })
     clear_pending!
   end
 

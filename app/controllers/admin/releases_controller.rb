@@ -209,10 +209,11 @@ module Admin
       end
     end
 
-    # Duplicate positions make the visible order ambiguous. The edit form
-    # renumbers rows on drag, but a request can still arrive with duplicates
-    # (older data, JS disabled, bulk edit), so reject it and let the standard
-    # error toast explain what needs fixing.
+    # Duplicate positions make the visible order ambiguous. Track has no
+    # pos-uniqueness validation (positions are optional and may be nil), and
+    # the edit form only renumbers rows on drag, so a request can still arrive
+    # with duplicates (older data, JS disabled, bulk edit). Reject it and let
+    # the standard error toast explain what needs fixing.
     def invalid_track_order?(attributes)
       return false if attributes.blank?
 

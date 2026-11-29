@@ -29,6 +29,10 @@ begin
 rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
+# Password hashing is deliberately slow in production; tests only need the
+# algorithm to round-trip, so keep the suite fast.
+BCrypt::Engine.cost = BCrypt::Engine::MIN_COST
+
 RSpec.configure do |config|
   # Load files in spec/support (helpers, shared setup).
   Dir[Rails.root.join('spec/support/**/*.rb')].sort.each { |f| require f }

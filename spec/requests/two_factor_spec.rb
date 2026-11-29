@@ -26,7 +26,8 @@ RSpec.describe 'Two-factor login challenge', type: :request do
     expect(response).to redirect_to(admin_path)
     expect(session[:hashed_id]).to eq(Setting.admin_hashed_password)
     expect(session[:pending_2fa]).to be_nil
-    expect(AuditEvent.where(action: 'auth.two_factor_success').count).to eq(1)
+    sign_in_event = AuditEvent.find_by(action: 'auth.sign_in')
+    expect(sign_in_event.metadata['two_factor']).to be(true)
     expect(AuditEvent.where(action: 'auth.sign_in').count).to eq(1)
   end
 

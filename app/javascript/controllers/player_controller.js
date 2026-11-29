@@ -38,11 +38,14 @@ export default class extends Controller {
     }
 
     disconnect() {
-        if (!this.hasAudioTarget) return;
+        if (this.hasAudioTarget) {
+            this.audioTarget.removeEventListener("timeupdate", this._onTimeUpdate);
+            this.audioTarget.removeEventListener("loadedmetadata", this._onLoadedMetadata);
+            this.audioTarget.removeEventListener("ended", this._onEnded);
+        }
 
-        this.audioTarget.removeEventListener("timeupdate", this._onTimeUpdate);
-        this.audioTarget.removeEventListener("loadedmetadata", this._onLoadedMetadata);
-        this.audioTarget.removeEventListener("ended", this._onEnded);
+        document.querySelectorAll('.play-track')
+            .forEach(button => button.removeEventListener('click', this._onPlayTrack));
     }
 
     async playTrack(event) {
