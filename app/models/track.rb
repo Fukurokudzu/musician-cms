@@ -42,6 +42,9 @@ class Track < ApplicationRecord
     audio = WahWah.open(file_path)
     self.duration = audio.duration.round
     save
+  rescue WahWah::WahWahArgumentError => e
+    Rails.logger.warn("[Track##{id}] could not read duration from audio_file: #{e.message}")
+    nil
   end
 
   def set_default_title

@@ -35,6 +35,10 @@ On first boot the entrypoint:
 - runs `bin/rails db:prepare`,
 - starts the requested process as the unprivileged `rails` user.
 
+There are no default admin credentials. Open `/sign_in` after the first boot and fill in the setup form (login email + password of at least 8 characters). Until that form is submitted, the admin area stays in setup mode.
+
+> Upgrading from a version that still used the built-in `admin@admin / admin` pair? That password no longer authenticates. Open `/sign_in` and set a new one, or run `bin/rails admin:set_password` from the console. If you prefer to return to the setup form later, run `bin/rails admin:reset`.
+
 The web app is bound to `127.0.0.1:3003` by default. Put a reverse proxy (Nginx, Caddy, Traefik, etc.) in front for TLS/public access.
 
 ## Deploy helper script (`bin/prod-deploy`)

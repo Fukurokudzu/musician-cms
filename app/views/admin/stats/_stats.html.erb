@@ -1,4 +1,5 @@
 <div class="admin-stats">
+  <% period_label = "#{t('admin.stats.columns.period')} #{t("admin.stats.ranges.#{@report.range}")}" %>
   <% period_column_label = safe_join([
        t('admin.stats.columns.period'),
        tag.br,
@@ -58,7 +59,10 @@
     </div>
     <% series = @report.daily_series %>
     <% if series.any? { |row| row[:plays].positive? || row[:downloads].positive? } %>
-      <%= daily_chart_svg(series, max_value: @report.max_series_value) %>
+      <div class="admin-stats-charts">
+        <%= daily_chart_svg(series, max_value: @report.max_series_value) %>
+        <%= daily_chart_svg(series, max_value: @report.max_series_value, compact: true) %>
+      </div>
     <% else %>
       <p class="admin-logs-empty"><%= t('admin.stats.chart_empty') %></p>
     <% end %>
@@ -118,16 +122,16 @@
           <tbody>
             <% track_rows.each do |row| %>
               <tr>
-                <td title="<%= row.title %>"><%= row.title %></td>
-                <td title="<%= row.release_title %>">
+                <td class="stats-cell-title" title="<%= row.title %>"><%= row.title %></td>
+                <td data-label="<%= t('admin.stats.columns.release') %>" title="<%= row.release_title %>">
                   <% if row.release_id %>
                     <%= link_to row.release_title, admin_release_path(row.release_id) %>
                   <% else %>
                     <%= row.release_title.presence || '—' %>
                   <% end %>
                 </td>
-                <td class="text-end"><%= number_with_delimiter(row.period_plays) %></td>
-                <td class="text-end"><%= number_with_delimiter(row.total_plays) %></td>
+                <td class="text-end" data-label="<%= period_label %>"><%= number_with_delimiter(row.period_plays) %></td>
+                <td class="text-end" data-label="<%= t('admin.stats.columns.total') %>"><%= number_with_delimiter(row.total_plays) %></td>
               </tr>
             <% end %>
           </tbody>
@@ -175,9 +179,9 @@
           <tbody>
             <% release_rows.each do |row| %>
               <tr>
-                <td title="<%= row.title %>"><%= link_to row.title, admin_release_path(row.id) %></td>
-                <td class="text-end"><%= number_with_delimiter(row.period_downloads) %></td>
-                <td class="text-end"><%= number_with_delimiter(row.total_downloads) %></td>
+                <td class="stats-cell-title" title="<%= row.title %>"><%= link_to row.title, admin_release_path(row.id) %></td>
+                <td class="text-end" data-label="<%= period_label %>"><%= number_with_delimiter(row.period_downloads) %></td>
+                <td class="text-end" data-label="<%= t('admin.stats.columns.total') %>"><%= number_with_delimiter(row.total_downloads) %></td>
               </tr>
             <% end %>
           </tbody>
@@ -230,7 +234,7 @@
           <tbody>
             <% geo_rows.each do |row| %>
               <tr>
-                <td>
+                <td class="stats-cell-title">
                   <% if row.country_code.present? %>
                     <span class="admin-stats-country-code"><%= row.country_code %></span>
                     <%= row.country_name %>
@@ -238,9 +242,9 @@
                     <%= t('admin.stats.geo_unattributed') %>
                   <% end %>
                 </td>
-                <td class="text-end"><%= number_with_delimiter(row.plays) %></td>
-                <td class="text-end"><%= number_with_delimiter(row.downloads) %></td>
-                <td class="text-end"><%= number_with_delimiter(row.unique_listeners) %></td>
+                <td class="text-end" data-label="<%= t('admin.stats.columns.plays') %>"><%= number_with_delimiter(row.plays) %></td>
+                <td class="text-end" data-label="<%= t('admin.stats.columns.downloads') %>"><%= number_with_delimiter(row.downloads) %></td>
+                <td class="text-end" data-label="<%= t('admin.stats.columns.unique') %>"><%= number_with_delimiter(row.unique_listeners) %></td>
               </tr>
             <% end %>
           </tbody>

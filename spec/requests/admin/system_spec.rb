@@ -50,7 +50,7 @@ RSpec.describe 'Admin::Systems', type: :request do
       expect(Setting.date_format).to eq(previous)
     end
 
-    it 'changes the admin password and locks the current session out' do
+    it 'changes the admin password and keeps the current session valid' do
       previous_hash = Setting.admin_hashed_password
 
       patch admin_system_path, params: { setting: { admin_password: 'brand_new_password' } }, as: :turbo_stream
@@ -60,8 +60,20 @@ RSpec.describe 'Admin::Systems', type: :request do
       expect(Auth.new(Setting.admin_email, 'admin').hashed_id).to be_nil
       expect(Auth.new(Setting.admin_email, 'brand_new_password').hashed_id).to be_present
 
+      # The admin who changed the password is not thrown out of their session.
       get admin_path
-      expect(response.body).to include('admin_password')
+      expect(response.body).to include('admin_body')
+      expect(response.body).to include('Security')
+    end
+
+    it 'rejects a too short password with 422 and keeps the old one' do
+      previous_hash = Setting.admin_hashed_password
+
+      patch admin_system_path, params: { setting: { admin_password: 'short' } }, as: :turbo_stream
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response.body).to include('at least 8')
+      expect(Setting.admin_hashed_password).to eq(previous_hash)
     end
 
     it 'keeps the current password when the field is left blank' do

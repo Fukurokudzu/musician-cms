@@ -1,0 +1,13 @@
+<div class="admin">
+  <h2><%= t('two_factor.recovery_title', default: 'Recovery codes') %></h2>
+  <p><%= t('two_factor.recovery_hint', default: 'Save these codes somewhere safe. Each one can be used once if you lose access to your authenticator.') %></p>
+
+  <ul class="two-factor-recovery-codes">
+    <% @codes.each do |code| %>
+      <li><code><%= code %></code></li>
+    <% end %>
+  </ul>
+
+  <p class="admin-library-hint"><%= t('two_factor.recovery_warning', default: 'These codes are shown only once.') %></p>
+  <%= link_to t('two_factor.recovery_done', default: 'I saved the codes'), admin_path, class: 'btn btn-primary' %>
+</div>

@@ -37,13 +37,19 @@ class Setting < RailsSettings::Base
 
   scope :admin do
     field :admin_email, default: 'admin@admin', validates: { presence: true }
-    # default password is admin
-    field :admin_hashed_password, default: '$2a$12$.GeWsTtueFtVJMr07iJweOYpuOsMWeoFpm.KJhsM4x87TDEng4s22',
-                                  validates: { presence: true }
-    field :admin_salt, default: '$2a$12$.GeWsTtueFtVJMr07iJweO', validates: { presence: true }
+    # No default on purpose: a blank hash means the admin account has not been
+    # set up yet, so the app shows the first-run setup form instead of a login
+    # form with known default credentials.
+    field :admin_hashed_password
     # 0 keeps audit events forever, otherwise entries older than N days are pruned
     field :audit_retention_days, default: 90, type: :integer,
                                  validates: { numericality: { only_integer: true, greater_than_or_equal_to: 0 } }
+
+    # Optional TOTP second factor. The secret and recovery-code hashes are
+    # encrypted by TwoFactor before they reach these fields.
+    field :totp_secret, default: ''
+    field :totp_enabled, default: false, type: :boolean
+    field :totp_recovery_codes, default: ''
   end
 
   scope :site do

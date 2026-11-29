@@ -1,0 +1,33 @@
+<div class="admin">
+  <h2><%= t('setup.title', default: 'Set up your admin account') %></h2>
+  <p><%= t('setup.hint', default: 'This is the first run. Choose the email and password you will use to sign in to the admin panel.') %></p>
+
+  <%= form_with(url: setup_path, method: :post) do |f| %>
+    <div class="field mb-3 mt-3">
+      <%= f.label :admin_email, t('setup.email', default: 'Email') %>
+      <%= f.email_field :admin_email, required: true, autofocus: true, autocomplete: 'username',
+                        pattern: Setting.email_pattern, class: 'form-control',
+                        value: params[:admin_email], placeholder: t('register.email') %>
+    </div>
+
+    <div class="field mb-3">
+      <%= f.label :admin_password, t('setup.password', default: 'Password') %>
+      <%= f.password_field :admin_password, required: true, autocomplete: 'new-password',
+                           minlength: Auth::MIN_PASSWORD_LENGTH, class: 'form-control' %>
+      <small class="form-text text-muted">
+        <%= t('setup.password_hint', min: Auth::MIN_PASSWORD_LENGTH,
+                                     default: "At least #{Auth::MIN_PASSWORD_LENGTH} characters.") %>
+      </small>
+    </div>
+
+    <div class="field mb-3">
+      <%= f.label :admin_password_confirmation, t('setup.password_confirmation', default: 'Repeat password') %>
+      <%= f.password_field :admin_password_confirmation, required: true, autocomplete: 'new-password',
+                           minlength: Auth::MIN_PASSWORD_LENGTH, class: 'form-control' %>
+    </div>
+
+    <div class="actions mb-3">
+      <%= f.submit t('setup.submit', default: 'Create account'), class: :'btn btn-primary' %>
+    </div>
+  <% end %>
+</div>

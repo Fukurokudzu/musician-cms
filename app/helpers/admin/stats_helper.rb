@@ -2,12 +2,14 @@ module Admin
   module StatsHelper
     # Renders a responsive SVG line chart of plays and downloads over time.
     # +series+ is StatsReport#daily_series output. Pure server-side SVG, no JS.
-    def daily_chart_svg(series, max_value:)
+    # The compact variant uses a phone-sized viewBox: the wide desktop chart
+    # would shrink its 10px axis labels to ~3px on a 320px-wide screen.
+    def daily_chart_svg(series, max_value:, compact: false)
       return ''.html_safe if series.empty?
 
-      width = 920
-      height = 220
-      pad_left = 38
+      width = compact ? 340 : 920
+      height = compact ? 200 : 220
+      pad_left = compact ? 36 : 38
       pad_right = 8
       pad_top = 12
       pad_bottom = 26
@@ -39,7 +41,8 @@ module Admin
                                                    end)
       end
 
-      tag.svg(viewBox: "0 0 #{width} #{height}", class: 'stats-chart', role: 'img',
+      css_class = ['stats-chart', ('stats-chart--compact' if compact)].compact.join(' ')
+      tag.svg(viewBox: "0 0 #{width} #{height}", class: css_class, role: 'img',
               'aria-label': t('admin.stats.chart_aria')) do
         safe_join(grid_lines) +
           tag.polyline(points: points[:downloads], class: 'stats-chart-line stats-chart-line-downloads', fill: 'none') +

@@ -92,3 +92,6 @@ gem 'maxmind-db', '~> 1.5'
 gem 'fast_excel', '~> 0.6.1'
 
 gem 'csv', '~> 3.3'
+
+gem 'rotp', '~> 6.4'
+gem 'rqrcode', '~> 3.2'

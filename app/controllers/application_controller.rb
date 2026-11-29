@@ -67,16 +67,24 @@ class ApplicationController < ActionController::Base
   # ActiveRecord::RecordInvalid escape into a 500.
   def update_system_settings(checked_params)
     params = checked_params.dup
+    new_hash = nil
 
     ActiveRecord::Base.transaction do
-      update_admin_password_from_params!(params)
+      new_hash = update_admin_password_from_params!(params)
       update_settings_from_params(params)
     end
+    # Keep the current admin signed in after a password change: the session
+    # stores the hash, so it must be refreshed to the newly committed value.
+    session[:hashed_id] = new_hash if new_hash.present?
     clear_settings_cache
     true
   rescue ActiveRecord::RecordInvalid, ActiveModel::ValidationError => e
     clear_settings_cache
     @settings_errors = settings_error_messages(e)
+    false
+  rescue Auth::Error => e
+    clear_settings_cache
+    @settings_errors = [auth_error_message(e)]
     false
   end
 
@@ -85,11 +93,27 @@ class ApplicationController < ActionController::Base
     (record || error).errors.full_messages
   end
 
+  def auth_error_message(error)
+    case error
+    when Auth::PasswordTooShort
+      t('admin.system.password_too_short', min: Auth::MIN_PASSWORD_LENGTH,
+                                           default: "Password must be at least #{Auth::MIN_PASSWORD_LENGTH} characters")
+    when Auth::PasswordMismatch
+      t('admin.system.password_mismatch', default: 'Passwords do not match')
+    when Auth::EmailRequired
+      t('admin.system.email_required', default: 'Email is required')
+    when Auth::InvalidEmail
+      t('admin.system.email_invalid', default: 'Email is invalid')
+    else
+      error.message
+    end
+  end
+
   def update_admin_password_from_params!(params)
     pw_value = params.delete(:admin_password)
     return if pw_value.blank?
 
-    Setting.admin_hashed_password = Auth.hash_password(pw_value)
+    Auth.change_password!(pw_value)
   end
 
   def update_settings_from_params(params)

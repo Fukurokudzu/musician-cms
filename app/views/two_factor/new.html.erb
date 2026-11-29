@@ -1,0 +1,19 @@
+<div class="admin">
+  <h2><%= t('two_factor.title', default: 'Two-factor authentication') %></h2>
+  <p><%= t('two_factor.hint', default: 'Enter the 6-digit code from your authenticator app, or one of your recovery codes.') %></p>
+
+  <%= form_with(url: two_factor_path, method: :post) do |f| %>
+    <div class="field mb-3">
+      <%= f.label :code, t('two_factor.code', default: 'Authentication code') %>
+      <%= f.text_field :code, required: true, autofocus: true, autocomplete: 'one-time-code',
+                        inputmode: 'numeric', class: 'form-control' %>
+    </div>
+
+    <div class="actions mb-3">
+      <%= f.submit t('two_factor.verify', default: 'Verify'), class: :'btn btn-primary' %>
+    </div>
+  <% end %>
+
+  <%= button_to t('two_factor.cancel', default: 'Cancel'), two_factor_path, method: :delete,
+                class: 'btn btn-link' %>
+</div>

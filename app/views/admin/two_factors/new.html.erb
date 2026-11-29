@@ -1,0 +1,24 @@
+<div class="admin">
+  <h2><%= t('two_factor.setup_title', default: 'Enable two-factor authentication') %></h2>
+  <p><%= t('two_factor.setup_hint', default: 'Scan the QR code with an authenticator app, or enter the key manually.') %></p>
+
+  <div class="two-factor-qr mb-3">
+    <img src="<%= @qr_data_uri %>" width="220" height="220"
+         alt="<%= t('two_factor.qr_alt', default: 'Two-factor authentication QR code') %>">
+  </div>
+
+  <p><%= t('two_factor.manual_key', default: 'Manual key') %>: <code><%= @secret %></code></p>
+
+  <%= form_with(url: admin_two_factor_path, method: :post) do |f| %>
+    <div class="field mb-3">
+      <%= f.label :code, t('two_factor.code', default: 'Authentication code') %>
+      <%= f.text_field :code, required: true, autofocus: true, autocomplete: 'one-time-code',
+                        inputmode: 'numeric', class: 'form-control' %>
+    </div>
+
+    <div class="actions mb-3">
+      <%= f.submit t('two_factor.confirm', default: 'Confirm'), class: :'btn btn-primary' %>
+      <%= link_to t('two_factor.cancel', default: 'Cancel'), admin_path, class: 'btn btn-link' %>
+    </div>
+  <% end %>
+</div>

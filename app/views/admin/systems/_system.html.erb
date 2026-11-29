@@ -94,4 +94,73 @@
       <%= f.submit t("settings.update"), class: "btn btn-primary" %>
     </div>
   <% end %>
+
+  <div class="admin-theme-section">
+    <h3 class="admin-theme-section-title"><%= t('admin.system.two_factor', default: 'Two-factor authentication') %></h3>
+    <% if TwoFactor.enabled? %>
+      <p>
+        <strong><%= t('admin.system.two_factor_enabled', default: 'Enabled') %></strong>
+        · <%= t('admin.system.recovery_codes_left', count: TwoFactor.recovery_codes_remaining,
+                                                   default: '%{count} recovery codes left') %>
+      </p>
+      <p class="admin-library-hint">
+        <%= t('admin.system.two_factor_disable_hint',
+              default: 'To disable, confirm with your current password and a code from your authenticator.') %>
+      </p>
+      <%= form_with(url: admin_two_factor_path, method: :delete, html: { class: 'row g-2' }) do |f| %>
+        <div class="col-md-5">
+          <%= f.password_field :password, required: true, autocomplete: 'current-password',
+                               placeholder: t('settings.admin_password', default: 'Admin password'),
+                               class: 'form-control' %>
+        </div>
+        <div class="col-md-4">
+          <%= f.text_field :code, required: true, autocomplete: 'one-time-code', inputmode: 'numeric',
+                            placeholder: t('two_factor.code', default: 'Authentication code'),
+                            class: 'form-control' %>
+        </div>
+        <div class="col-md-3">
+          <%= f.submit t('two_factor.disable', default: 'Disable 2FA'), class: 'btn btn-danger w-100',
+                       data: { turbo_confirm: t('two_factor.disable_confirm',
+                                                default: 'Disable two-factor authentication?') } %>
+        </div>
+      <% end %>
+    <% else %>
+      <p><%= t('admin.system.two_factor_disabled', default: 'Disabled') %></p>
+      <%= link_to t('admin.system.enable_two_factor', default: 'Enable 2FA'),
+                  new_admin_two_factor_path, class: 'btn btn-primary' %>
+    <% end %>
+  </div>
+
+  <div class="admin-theme-section">
+    <h3 class="admin-theme-section-title"><%= t('admin.system.recent_sign_ins', default: 'Recent sign-ins') %></h3>
+    <% events = recent_auth_events %>
+    <% if events.any? %>
+      <div class="table-responsive">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              <th scope="col"><%= t('admin.system.auth.time', default: 'Time') %></th>
+              <th scope="col"><%= t('admin.system.auth.event', default: 'Event') %></th>
+              <th scope="col"><%= t('admin.system.auth.actor', default: 'Actor') %></th>
+              <th scope="col"><%= t('admin.system.auth.ip', default: 'IP') %></th>
+              <th scope="col"><%= t('admin.system.auth.country', default: 'Country') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% events.each do |event| %>
+              <tr>
+                <td class="text-nowrap"><%= format_datetime(event.created_at) %></td>
+                <td><%= auth_event_label(event.action) %></td>
+                <td><%= event.actor.presence || '—' %></td>
+                <td><%= event.ip_address.presence || '—' %></td>
+                <td><%= auth_event_country(event).presence || '—' %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="admin-library-hint"><%= t('admin.system.no_sign_ins', default: 'No sign-ins recorded yet.') %></p>
+    <% end %>
+  </div>
 </div>

@@ -56,7 +56,7 @@ sudo apt install -y build-essential libpq-dev libyaml-dev libffi-dev pkg-config 
 
 5. **Open the app**
    - Default Rails URL is usually `http://localhost:3000` (unless configured otherwise).
-   - Sign in at `/sign_in`. In a fresh/default setup the admin credentials are `admin@admin` / `admin` — change them immediately.
+   - Sign in at `/sign_in`. On a fresh install the app shows the admin setup form: choose the login email and a password (at least 8 characters). There are no default credentials.
 
 6. **Optional: GeoIP database** (enables the per-country breakdown in **Admin → Statistics**)
 
@@ -66,4 +66,4 @@ sudo apt install -y build-essential libpq-dev libyaml-dev libffi-dev pkg-config 
 
 - Library scanning and other background work depend on Sidekiq/Redis being available.
 - Image uploads/variants depend on image processing libraries being installed.
-- Project status is alpha; behavior and setup details may change.
+- Project status is beta; behavior and setup details may change.

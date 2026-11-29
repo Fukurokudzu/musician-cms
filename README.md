@@ -10,7 +10,7 @@ A simple self-hosted Ruby on Rails CMS for musician portfolios — publish relea
   <img src="docs/images/admin.png" alt="musician-cms — admin panel" width="820">
 </p>
 
-## ⚠️ Status: Alpha
+## Status: Beta
 
 This project is in active development. Expect breaking changes, incomplete features and rough edges. Do not use it in production without reviewing the code and keeping backups.
 
@@ -86,8 +86,14 @@ The web app will be available at `http://localhost:3003` (the port is mapped to 
 ### First login
 
 1. Go to `http://localhost:3003/sign_in`
-2. Sign in with the default credentials: **admin@admin / admin**
-3. **Change the password immediately** in the *System* tab of the admin panel
+2. On a fresh install the app shows the admin setup form instead of a login form: choose the login email and a password (at least 8 characters)
+3. You are signed in right away; later visits use the normal login form
+
+There are no default credentials. If you ever need to reset the password from the console, run `bin/rails admin:set_password` (or `bin/rails admin:reset` to return to the setup form).
+
+### Two-factor authentication
+
+Optional. Enable **2FA** in *System → Security* with an authenticator app (TOTP). You get one-time recovery codes. If you lose both the authenticator and your codes, disable it from the console: `bin/rails admin:disable_2fa`.
 
 Until the first release is published, visitors to `/` see a welcome screen pointing to the sign-in page instead of an empty page.
 

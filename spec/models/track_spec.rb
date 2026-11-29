@@ -85,6 +85,15 @@ RSpec.describe Track, type: :model do
       expect(track.duration_formatted).to eq('1:31')
       expect(track.reload.duration).to eq(91)
     end
+
+    it 'returns a placeholder when the attached audio cannot be read' do
+      track = create(:track, release: create(:release, artist:), duration: nil)
+      track.audio_file.attach(io: StringIO.new('not-audio'), filename: 'song.mp3')
+      allow(WahWah).to receive(:open).and_raise(WahWah::WahWahArgumentError, 'No supported format found')
+
+      expect(track.duration_formatted).to eq('--:--')
+      expect(track.reload.duration).to be_nil
+    end
   end
 
   describe '#manually_edited_title?' do
