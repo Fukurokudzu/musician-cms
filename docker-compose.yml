@@ -12,6 +12,7 @@ x-app-build: &app-build
 services:
   web:
     build: *app-build
+    restart: unless-stopped
     volumes:
       - ./log:/rails/log
       - storage_data:/rails/storage
@@ -36,6 +37,7 @@ services:
 
   postgres-db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: password
@@ -50,9 +52,11 @@ services:
 
   redis-db:
     image: redis:7
+    restart: unless-stopped
 
   sidekiq:
     build: *app-build
+    restart: unless-stopped
     command: bundle exec sidekiq
     volumes:
       - ./log:/rails/log
