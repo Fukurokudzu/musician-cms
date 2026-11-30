@@ -45,7 +45,7 @@ class PlayerController < ApplicationController
       format.json do
         render json: {
           track: {
-            data_src: url_for(@track.audio_file),
+            data_src: polymorphic_url(@track.audio_file, Track.audio_url_options),
             artist: @track.release.artist.title,
             title: @track.title,
             id: @track.id,

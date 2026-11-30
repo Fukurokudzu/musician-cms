@@ -1,6 +1,11 @@
 class Track < ApplicationRecord
   include ShortCodeable
 
+  # Public audio URLs embed a signed blob id. Keep it short-lived so a copied
+  # link stops working, but comfortably longer than any track: the player bakes
+  # the URL into <audio src> on page load and may need it hours later.
+  AUDIO_URL_EXPIRES_IN = 12.hours
+
   belongs_to :release, touch: true
   has_many :artists, through: :release
   has_one_attached :audio_file
@@ -27,6 +32,13 @@ class Track < ApplicationRecord
   # the nulls last for any position value (a COALESCE sentinel could be
   # outgrown by a large pos).
   scope :by_position, -> { order(Arel.sql('pos IS NULL ASC'), :pos, :id) }
+
+  # Options for a public audio URL. The expiry is rounded down to a whole hour
+  # so the signed id — and with it the browser cache key — stays stable between
+  # renders within that hour instead of changing on every page view.
+  def self.audio_url_options
+    { expires_at: Time.current.change(min: 0, sec: 0) + AUDIO_URL_EXPIRES_IN }
+  end
 
   def duration_formatted
     update_duration! unless duration

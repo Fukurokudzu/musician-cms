@@ -25,7 +25,7 @@ class TracksController < ApplicationController
     {
       id: track.id,
       external_id: track.external_id,
-      data_src: url_for(track.audio_file),
+      data_src: polymorphic_url(track.audio_file, Track.audio_url_options),
       artist: track.artists.first,
       title: track.title
     }
