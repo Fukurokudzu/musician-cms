@@ -222,10 +222,6 @@ class ReleaseManager
     artist_record.releases.each do |release|
       next if matched_release_ids.include?(release.id)
 
-      releases_on_disk.each_value do |release_path|
-        next if release.respond_to?(:path) && release.path.present? && release.path == release_path
-      end
-
       release_path_on_disk = nil
       if release.respond_to?(:path) && release.path.present?
         release_path_on_disk = releases_on_disk.values.find { |p| p == release.path }

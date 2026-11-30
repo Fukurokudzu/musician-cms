@@ -79,7 +79,8 @@ RSpec.describe 'Admin statistics', type: :request do
 
     turbo_stream_get admin_stats_path, range: '30'
 
-    label = Nokogiri::HTML(response.body).at_css('.admin-stats-table--tracks .stats-sort[href*="&sort=period"] .stats-sort-label')
+    selector = '.admin-stats-table--tracks .stats-sort[href*="&sort=period"] .stats-sort-label'
+    label = Nokogiri::HTML(response.body).at_css(selector)
     expect(label.at_css('br')).not_to be_nil
     expect(label.at_css('.stats-sort-period').text).to eq('30 days')
   end
@@ -106,7 +107,8 @@ RSpec.describe 'Admin statistics', type: :request do
 
     turbo_stream_get admin_stats_path(range: '7', dsort: 'period')
 
-    label = Nokogiri::HTML(response.body).at_css('.admin-stats-table--tracks .stats-sort[href*="&sort=period"] .stats-sort-label')
+    selector = '.admin-stats-table--tracks .stats-sort[href*="&sort=period"] .stats-sort-label'
+    label = Nokogiri::HTML(response.body).at_css(selector)
     expect(label.text).to include(I18n.t('admin.stats.columns.period'))
     expect(label.at_css('.stats-sort-period').text).to eq(I18n.t('admin.stats.ranges.7'))
 

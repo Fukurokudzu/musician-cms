@@ -25,6 +25,24 @@ RSpec.describe StatsReport do
     end
   end
 
+  describe '#top_releases' do
+    let(:artist) { create(:artist) }
+    let!(:busy) { create(:release, artist:, title: 'Busy') }
+    let!(:quiet) { create(:release, artist:, title: 'Quiet') }
+
+    before do
+      create(:stat_event, :play, release: busy, artist:, release_title: busy.title, created_at: 1.day.ago)
+      create_list(:stat_event, 2, :play, release: quiet, artist:, release_title: quiet.title, created_at: 1.day.ago)
+    end
+
+    it 'respects the limit on every call of the same report' do
+      report = described_class.new(range: 'all')
+
+      expect(report.top_releases(limit: 1).map { |row| row[:label] }).to eq(['Quiet'])
+      expect(report.top_releases(limit: 2).map { |row| row[:label] }).to eq(%w[Quiet Busy])
+    end
+  end
+
   describe '#geo_rows' do
     let(:artist) { create(:artist) }
     let(:release) { create(:release, artist:) }
@@ -44,10 +62,11 @@ RSpec.describe StatsReport do
     end
 
     it 'includes events without country code as a separate unattributed row' do
-      create(:stat_event, :download, release:, artist:, country_code: 'RS', country_name: 'Serbia', created_at: 1.day.ago)
-      create(:stat_event, :download, release:, artist:, country_code: nil, country_name: nil, ip_hash: 'u1', created_at: 1.day.ago)
-      create(:stat_event, :play, release:, artist:, country_code: nil, country_name: nil, ip_hash: 'u1', created_at: 1.day.ago)
-      create(:stat_event, :play, release:, artist:, country_code: nil, country_name: nil, ip_hash: 'u2', created_at: 1.day.ago)
+      attrs = { release:, artist:, created_at: 1.day.ago }
+      create(:stat_event, :download, **attrs, country_code: 'RS', country_name: 'Serbia')
+      create(:stat_event, :download, **attrs, country_code: nil, country_name: nil, ip_hash: 'u1')
+      create(:stat_event, :play, **attrs, country_code: nil, country_name: nil, ip_hash: 'u1')
+      create(:stat_event, :play, **attrs, country_code: nil, country_name: nil, ip_hash: 'u2')
 
       report = described_class.new(range: 'all')
       rows = report.geo_rows(limit: nil)
@@ -74,8 +93,9 @@ RSpec.describe StatsReport do
     let(:release) { create(:release, artist:) }
 
     it 'counts countries with downloads even when there are no plays from them' do
-      create(:stat_event, :download, release:, artist:, country_code: 'RS', country_name: 'Serbia', created_at: 1.day.ago)
-      create(:stat_event, :play, release:, artist:, country_code: 'US', country_name: 'United States', created_at: 1.day.ago)
+      attrs = { release:, artist:, created_at: 1.day.ago }
+      create(:stat_event, :download, **attrs, country_code: 'RS', country_name: 'Serbia')
+      create(:stat_event, :play, **attrs, country_code: 'US', country_name: 'United States')
 
       expect(described_class.new(range: 'all').summary[:countries_count]).to eq(2)
     end

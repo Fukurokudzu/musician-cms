@@ -78,7 +78,10 @@ class StatsReport
   # [{label:, value:}] — used by the horizontal bar chart, top releases by
   # period plays. Falls back to nothing when there are no events yet.
   def top_releases(limit: TOP_RELEASES)
-    @top_releases ||= begin
+    # Cache per limit: the chart and callers with a custom limit must not share
+    # a result computed for a different number of rows.
+    @top_releases ||= {}
+    @top_releases[limit] ||= begin
       grouped = plays.where.not(release_title: nil)
                      .group(:release_id, :release_title)
                      .order(Arel.sql('COUNT(*) DESC'))
@@ -187,10 +190,6 @@ class StatsReport
   end
 
   private
-
-  def series_monthly?
-    use_months?
-  end
 
   def use_months?
     (Date.current - series_first_date) > 400

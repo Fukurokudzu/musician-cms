@@ -115,7 +115,7 @@ class StatsReportBuilder
     headers = ['ID', 'Title', 'Artist', 'Release', 'Status', 'Position',
                'Plays (period)', 'Plays (total)', 'Duration (s)', 'Created at']
     rows = []
-    Track.includes(release: :artist).order(:id).find_each do |track|
+    Track.includes(release: :artist).find_each do |track|
       rows << [
         track.id,
         track.title,
@@ -144,7 +144,7 @@ class StatsReportBuilder
                'Downloads (total, human)', 'Downloads (total, bots)', 'Downloads (total)',
                'Plays (period)', 'Plays (total)', 'Created at']
     rows = []
-    Release.includes(:artist).order(:id).find_each do |release|
+    Release.includes(:artist).find_each do |release|
       rows << [
         release.id,
         release.title,
