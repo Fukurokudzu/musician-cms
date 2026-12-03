@@ -149,6 +149,6 @@ class ApplicationController < ActionController::Base
   end
 
   def random_track
-    @random_track ||= Track.playable.sample
+    @random_track ||= Track.listed.sample
   end
 end

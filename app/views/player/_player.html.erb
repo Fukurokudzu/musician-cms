@@ -1,5 +1,8 @@
-<div id="player" data-controller="player">
+<div id="player" data-controller="player" data-current-track-id="<%= track&.id %>">
   <% if track %>
+    <div class="player-autoplay-hint" role="status" data-player-target="autoplayHint" hidden>
+      <%= t('player.autoplay_blocked') %>
+    </div>
     <%= render partial: 'player/controls', locals: { track: } %>
     <%= render partial: 'player/track_info', locals: { track: } %>
   <% else %>

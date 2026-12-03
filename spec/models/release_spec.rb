@@ -85,8 +85,16 @@ RSpec.describe Release, type: :model do
 
     it 'knows its status predicates' do
       expect(build(:release, artist:, status: :published)).to be_published
+      expect(build(:release, artist:, status: :unlisted)).to be_unlisted
       expect(build(:release, artist:, status: :archived)).to be_archived
       expect(build(:release, artist:, status: :draft)).to be_draft
+    end
+
+    it 'treats published and unlisted releases as publicly accessible' do
+      expect(build(:release, artist:, status: :published)).to be_publicly_accessible
+      expect(build(:release, artist:, status: :unlisted)).to be_publicly_accessible
+      expect(build(:release, artist:, status: :draft)).not_to be_publicly_accessible
+      expect(build(:release, artist:, status: :archived)).not_to be_publicly_accessible
     end
   end
 
@@ -140,6 +148,14 @@ RSpec.describe Release, type: :model do
         .to eq([['New Song', 3, 'draft'], ['Plain Song', 4, 'draft']])
       expect(tracks.last.audio_file).to be_attached
       expect(tracks.first.auto_title).to eq('New Song')
+    end
+
+    it 'publishes tracks of an unlisted release so they can be previewed' do
+      release = create(:release, :unlisted, artist:)
+
+      tracks = release.add_tracks!([uploaded_audio('Preview Song.mp3')])
+
+      expect(tracks.map(&:status)).to eq(['published'])
     end
 
     it 'ignores entries that are not uploaded files' do

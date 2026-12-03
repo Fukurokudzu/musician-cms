@@ -45,6 +45,28 @@
         <span class="admin-release-stats-item-title"><%= t('admin.release.stats.duration') %>:</span>
         <span class="admin-release-stats-item-value"><%= @release.duration_humanized %></span>
       </div>
+      <% release_link = release_url(@release) %>
+      <div class="admin-release-link <%= 'admin-release-link--inactive' unless @release.publicly_accessible? %>"
+           data-controller="clipboard">
+        <span class="admin-release-stats-item-title"><%= t('admin.release.link_title') %>:</span>
+        <div class="admin-release-link-row">
+          <% if @release.publicly_accessible? %>
+            <%= link_to release_link, release_link, target: '_blank', rel: 'noopener' %>
+          <% else %>
+            <span><%= release_link %></span>
+          <% end %>
+          <button type="button" class="admin-copy-btn" data-action="clipboard#copy"
+                  data-clipboard-target="button"
+                  title="<%= t('admin.release.link_copy') %>"
+                  aria-label="<%= t('admin.release.link_copy') %>">
+            <i class="far fa-copy" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p class="admin-field-hint">
+          <%= t("admin.release.link_hints.#{@release.status.presence || 'draft'}") %>
+        </p>
+        <span data-clipboard-target="source" class="visually-hidden"><%= release_link %></span>
+      </div>
       <div class="admin-actions admin-release-summary-actions">
         <%= link_to t('admin.release.edit'), edit_admin_release_path(@release), class: 'btn btn-primary',
                     data: { turbo_stream: true, turbo_prefetch: false } %>

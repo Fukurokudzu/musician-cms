@@ -176,6 +176,7 @@ fr:
     statuses:
       draft: "Brouillon"
       published: "Publié"
+      unlisted: "Uniquement par lien"
       archived: "Archivé"
     bulk:
       select_all: "Tout sélectionner"
@@ -296,6 +297,13 @@ fr:
       new_artist_name: "Nom du nouvel artiste"
       select_artist: "Sélectionnez un artiste ou créez-en un nouveau ci-dessous"
       cover: "Pochette"
+      link_title: "Lien de la sortie"
+      link_copy: "Copier le lien"
+      link_hints:
+        draft: "Brouillon : le lien ne s'ouvre pas. Passez le statut à « Uniquement par lien » et publiez les pistes pour partager un aperçu."
+        published: "Publié : visible dans les listes publiques et par ce lien."
+        unlisted: "Uniquement par lien : accessible par ce lien, mais masqué dans les listes et les moteurs de recherche."
+        archived: "Archivé : le lien ne s'ouvre pas tant que la sortie n'est pas restaurée."
       hints:
         cover: "Fichier image (ex. JPG, PNG)."
         tracks: "Fichiers audio : %{extensions}."
@@ -438,6 +446,7 @@ fr:
 
   player:
     empty: "Aucune piste disponible"
+    autoplay_blocked: "Cliquez n'importe où pour activer le son"
 
   errors:
     not_found_title: "Page introuvable"
@@ -467,6 +476,7 @@ fr:
       no_published_tracks: "Aucune piste publiée disponible"
       download_zip: "Télécharger la sortie"
       view_cover: "Voir la pochette"
+      share_track: "Copier le lien de la piste"
       released_on: "publiée le %{date}"
       released_by: "par %{publisher}"
 

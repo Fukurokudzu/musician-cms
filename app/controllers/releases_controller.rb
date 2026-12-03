@@ -3,12 +3,16 @@ class ReleasesController < ApplicationController
 
   def show
     @tracks = @release&.tracks&.published&.by_position
+    set_shared_track
     @md_description = MarkdownRenderer.call(@release.description) if @release&.description.present?
     @release_plays_count = StatEvent.plays.human.where(release_id: @release.id).count
+    # A link-only release must not be discovered through a search engine even
+    # when someone shares the URL.
+    response.headers['X-Robots-Tag'] = 'noindex, nofollow' if @release.unlisted?
   end
 
   def download
-    return head :not_found unless @release&.published? && @release.allow_zip_download?
+    return head :not_found unless @release&.publicly_accessible? && @release.allow_zip_download?
     # Speculative prefetches and HEAD probes must not build the ZIP at all —
     # that wastes CPU/IO and used to record a second download event per click.
     return head :ok if prefetch_request?
@@ -35,6 +39,24 @@ class ReleasesController < ApplicationController
   end
 
   def set_release
-    @release = find_short_codeable!(public_scope: Release.published, param: params[:id])
+    @release = find_short_codeable!(public_scope: Release.publicly_accessible, param: params[:id])
+  end
+
+  # A track link is the release page with ?track=<short code>. The track is
+  # both rendered into the permanent player right away (so the page never
+  # shows an unrelated session track) and marked for autoplay in the view.
+  # Anything that is not a playable track of this release is ignored: a stale
+  # or foreign link should still land on a working release page.
+  def set_shared_track
+    return if params[:track].blank?
+
+    track = find_short_codeable!(public_scope: Track.playable, param: params[:track])
+    return unless track.release_id == @release.id
+
+    @shared_track = track
+    @track = track
+    update_session_track_id
+  rescue ActiveRecord::RecordNotFound
+    nil
   end
 end

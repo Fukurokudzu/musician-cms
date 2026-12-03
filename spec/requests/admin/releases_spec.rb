@@ -49,6 +49,21 @@ RSpec.describe 'Admin::Releases', type: :request do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('live song')
     end
+
+    it 'publishes tracks of an unlisted release for the link preview' do
+      post sessions_path, params: { admin_email: Setting.admin_email, admin_password: 'admin' }
+
+      post upload_admin_releases_path, params: {
+        artist_title: 'Fukurokudzu',
+        release_title: 'Preview Album',
+        status: 'unlisted',
+        tracks: [uploaded_file('Fukurokudzu - Preview Song.mp3')]
+      }
+
+      release = Release.find_by(title: 'Preview Album')
+      expect(release).to be_unlisted
+      expect(release.tracks.pluck(:status)).to eq(['published'])
+    end
   end
 
   describe 'POST /admin/releases/:id/add_tracks' do
@@ -163,6 +178,33 @@ RSpec.describe 'Admin::Releases', type: :request do
       expect(response.body).to include('data-track-sort-target="handle"')
       expect(response.body).to include('data-track-sort-target="pos"')
       expect(response.body).to include('fa-grip-vertical')
+    end
+  end
+
+  describe 'GET /admin/releases/:id' do
+    let(:artist) { create(:artist, title: 'Fukurokudzu') }
+
+    before do
+      post sessions_path, params: { admin_email: Setting.admin_email, admin_password: 'admin' }
+    end
+
+    it 'shows a copyable direct link for an unlisted release' do
+      release = create(:release, :unlisted, artist:, title: 'Preview Album')
+
+      get admin_release_path(release), as: :turbo_stream
+
+      expect(response.body).to include(release_url(release))
+      expect(response.body).to include('Unlisted: opens by this link')
+      expect(response.body).to include('data-controller="clipboard"')
+    end
+
+    it 'explains that a draft release does not open by link' do
+      release = create(:release, artist:, title: 'Secret Album', status: :draft)
+
+      get admin_release_path(release), as: :turbo_stream
+
+      expect(response.body).to include(release_url(release))
+      expect(response.body).to include('Draft: the link does not open')
     end
   end
 

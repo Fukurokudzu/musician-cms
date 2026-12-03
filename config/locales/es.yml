@@ -176,6 +176,7 @@ es:
     statuses:
       draft: "Borrador"
       published: "Publicado"
+      unlisted: "Solo por enlace"
       archived: "Archivado"
     bulk:
       select_all: "Seleccionar todo"
@@ -296,6 +297,13 @@ es:
       new_artist_name: "Nombre del nuevo artista"
       select_artist: "Selecciona un artista o crea uno nuevo abajo"
       cover: "Portada"
+      link_title: "Enlace del lanzamiento"
+      link_copy: "Copiar enlace"
+      link_hints:
+        draft: "Borrador: el enlace no se abre. Cambia el estado a «Solo por enlace» y publica las pistas para compartir una vista previa."
+        published: "Publicado: visible en las listas públicas y en este enlace."
+        unlisted: "Solo por enlace: se abre con este enlace, pero queda oculto en las listas y en los buscadores."
+        archived: "Archivado: el enlace no se abre hasta restaurar el lanzamiento."
       hints:
         cover: "Archivo de imagen (p. ej. JPG, PNG)."
         tracks: "Archivos de audio: %{extensions}."
@@ -438,6 +446,7 @@ es:
 
   player:
     empty: "No hay pistas disponibles"
+    autoplay_blocked: "Haz clic en cualquier lugar para activar el sonido"
 
   errors:
     not_found_title: "Página no encontrada"
@@ -467,6 +476,7 @@ es:
       no_published_tracks: "No hay pistas publicadas disponibles"
       download_zip: "Descargar lanzamiento"
       view_cover: "Ver portada"
+      share_track: "Copiar enlace de la pista"
       released_on: "publicado el %{date}"
       released_by: "por %{publisher}"
 

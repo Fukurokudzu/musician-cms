@@ -7,5 +7,9 @@ FactoryBot.define do
     trait :published do
       status { :published }
     end
+
+    trait :unlisted do
+      status { :unlisted }
+    end
   end
 end

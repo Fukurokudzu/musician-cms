@@ -39,7 +39,17 @@ class Release < ApplicationRecord
     attachable.variant :detail, resize_to_limit: [1000, 1000], format: :webp, saver: WEBP_SAVER, preprocessed: true
   end
   attribute :status, :string
-  enum :status, { draft: 'draft', published: 'published', archived: 'archived' }
+  # published   — listed on the public site and reachable by link;
+  # unlisted    — reachable by link only, hidden from every public listing;
+  # draft       — admin only; archived — hidden and not reachable.
+  enum :status, { draft: 'draft', published: 'published', unlisted: 'unlisted', archived: 'archived' }
+
+  # Everything a visitor may open by URL, whether or not it is advertised.
+  scope :publicly_accessible, -> { where(status: %w[published unlisted]) }
+
+  def publicly_accessible?
+    published? || unlisted?
+  end
 
   validates :title, presence: true, uniqueness: { scope: :artist_id }
 
@@ -76,16 +86,19 @@ class Release < ApplicationRecord
   # the file name ("<artist> - Song.mp3" becomes "Song") and positions continue
   # after +after_pos+. Tracks inherit the release's status so a release
   # published right away doesn't end up silent (a published release only
-  # shows published tracks publicly). Returns the created tracks,
+  # shows published tracks publicly). Unlisted releases have no matching
+  # track status: their tracks are published, because the release itself is
+  # what stays hidden from listings. Returns the created tracks,
   # empty when nothing usable was uploaded.
   def add_tracks!(files, after_pos: 0)
     # A failed upload must not leave half the files imported: both callers
     # report the failure to the user, who would otherwise retry and duplicate
     # the tracks that were already created.
+    track_status = unlisted? ? 'published' : status
     transaction do
       Array(files).select { |file| file.respond_to?(:original_filename) }.each_with_index.map do |file, index|
         title = Track.title_from_filename(file.original_filename, artist: artist.title)
-        tracks.create!(title:, auto_title: title, pos: after_pos + index + 1, status:) do |track|
+        tracks.create!(title:, auto_title: title, pos: after_pos + index + 1, status: track_status) do |track|
           track.audio_file.attach(file)
         end
       end

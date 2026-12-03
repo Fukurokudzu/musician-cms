@@ -1,6 +1,14 @@
 <div class="release-show-container">
   <div class="release-show-left">
-    <div class="tracks-container" data-release-id="<%= @release.id %>">
+    <div class="tracks-container" data-release-id="<%= @release.id %>"
+         <% if @shared_track %>
+           data-autoplay-track-id="<%= @shared_track.external_id %>"
+           data-autoplay-id="<%= @shared_track.id %>"
+           data-autoplay-src="<%= polymorphic_url(@shared_track.audio_file, Track.audio_url_options) %>"
+           data-autoplay-artist="<%= @shared_track.release.artist.title %>"
+           data-autoplay-title="<%= @shared_track.title %>"
+           data-autoplay-release-url="<%= release_url(@shared_track.release) %>"
+         <% end %>>
       <h1><%= @release.title %></h1>
       <% if @tracks.any? %>
         <ul>

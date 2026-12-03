@@ -4,5 +4,14 @@
     <a class="play-track" data-track-id="<%= track.id %>" data-artist="<%= track.release.artist.title.downcase %>" data-track="<%= track.title.downcase %>">
       <%= track.release.artist.title.downcase %> - <%= track.title.downcase %> (<%= track.duration_formatted %>)
     </a>
+    <button type="button" class="track-share"
+            data-controller="clipboard"
+            data-action="click->clipboard#copy"
+            data-clipboard-target="button"
+            data-clipboard-text="<%= release_url(track.release, track: track.external_id) %>"
+            title="<%= t('release.show.share_track') %>"
+            aria-label="<%= t('release.show.share_track') %>">
+      <i class="fas fa-share" aria-hidden="true"></i>
+    </button>
   <% end %>
 </li>

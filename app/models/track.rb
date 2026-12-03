@@ -18,14 +18,17 @@ class Track < ApplicationRecord
   # generated one instead of failing validation (see Release#set_default_title).
   before_validation :set_default_title, on: :create
 
-  # A playable track belongs to a published release and actually has audio:
-  # the player builds a URL for the attachment on every page, so a track that
-  # lost its file must never be handed out (the library scan can leave one
-  # behind when attaching fails).
+  # A playable track belongs to a publicly accessible (published or unlisted)
+  # release and actually has audio: the player builds a URL for the attachment
+  # on every page, so a track that lost its file must never be handed out (the
+  # library scan can leave one behind when attaching fails).
   scope :published, -> { where(status: 'published') }
   scope :playable, lambda {
-    joins(:release).merge(Release.published).where(status: 'published').joins(:audio_file_attachment)
+    joins(:release).merge(Release.publicly_accessible).where(status: 'published').joins(:audio_file_attachment)
   }
+  # Only fully published releases may feed the public "random track" and other
+  # listings; an unlisted release must never be discovered by chance.
+  scope :listed, -> { playable.merge(Release.published) }
 
   # All screens list tracks in the same order: by position, tracks without a
   # position come last, ties are broken by creation order. `pos IS NULL` keeps

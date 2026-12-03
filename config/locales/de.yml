@@ -176,6 +176,7 @@ de:
     statuses:
       draft: "Entwurf"
       published: "Veröffentlicht"
+      unlisted: "Nur per Link"
       archived: "Archiviert"
     bulk:
       select_all: "Alle auswählen"
@@ -296,6 +297,13 @@ de:
       new_artist_name: "Name des neuen Künstlers"
       select_artist: "Wähle einen Künstler aus oder erstelle unten einen neuen"
       cover: "Cover"
+      link_title: "Release-Link"
+      link_copy: "Link kopieren"
+      link_hints:
+        draft: "Entwurf: Der Link öffnet nicht. Wechsle den Status auf „Nur per Link“ und veröffentliche die Titel, um eine Vorschau zu teilen."
+        published: "Veröffentlicht: in den öffentlichen Listen und über diesen Link sichtbar."
+        unlisted: "Nur per Link: über diesen Link erreichbar, aber in Listen und Suchmaschinen ausgeblendet."
+        archived: "Archiviert: Der Link öffnet erst nach dem Wiederherstellen."
       hints:
         cover: "Bilddatei (z. B. JPG, PNG)."
         tracks: "Audiodateien: %{extensions}."
@@ -438,6 +446,7 @@ de:
 
   player:
     empty: "Keine Titel verfügbar"
+    autoplay_blocked: "Klicke irgendwo, um den Ton zu aktivieren"
 
   errors:
     not_found_title: "Seite nicht gefunden"
@@ -467,6 +476,7 @@ de:
       no_published_tracks: "Keine veröffentlichten Titel verfügbar"
       download_zip: "Release herunterladen"
       view_cover: "Cover ansehen"
+      share_track: "Titel-Link kopieren"
       released_on: "veröffentlicht am %{date}"
       released_by: "von %{publisher}"
 

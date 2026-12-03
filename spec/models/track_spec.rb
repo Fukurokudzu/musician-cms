@@ -39,13 +39,16 @@ RSpec.describe Track, type: :model do
   end
 
   describe '.playable' do
-    it 'only contains tracks of published releases that have audio' do
+    it 'contains published tracks of published and unlisted releases that have audio' do
       published = create(:release, :published, artist:)
+      unlisted = create(:release, :unlisted, artist:)
       draft = create(:release, artist:, status: :draft)
       archived = create(:release, artist:, status: :archived)
 
-      playable = create(:track, release: published, status: :published)
-      playable.audio_file.attach(io: StringIO.new('audio'), filename: 'song.mp3')
+      from_published = create(:track, release: published, status: :published)
+      from_published.audio_file.attach(io: StringIO.new('audio'), filename: 'song.mp3')
+      from_unlisted = create(:track, release: unlisted, status: :published)
+      from_unlisted.audio_file.attach(io: StringIO.new('audio'), filename: 'unlisted.mp3')
       create(:track, release: draft).tap do |track|
         track.audio_file.attach(io: StringIO.new('audio'), filename: 'draft.mp3')
       end
@@ -53,7 +56,7 @@ RSpec.describe Track, type: :model do
         track.audio_file.attach(io: StringIO.new('audio'), filename: 'archived.mp3')
       end
 
-      expect(Track.playable).to contain_exactly(playable)
+      expect(Track.playable).to contain_exactly(from_published, from_unlisted)
     end
 
     it 'excludes a track of a published release that lost its audio file' do
@@ -62,6 +65,19 @@ RSpec.describe Track, type: :model do
 
       expect(Track.playable).not_to include(silent)
       expect(Track.count).to eq(1)
+    end
+  end
+
+  describe '.listed' do
+    it 'never contains tracks of an unlisted release' do
+      listed = create(:release, :published, artist:)
+      unlisted = create(:release, :unlisted, artist:)
+      visible = create(:track, release: listed, status: :published)
+      visible.audio_file.attach(io: StringIO.new('audio'), filename: 'listed.mp3')
+      hidden = create(:track, release: unlisted, status: :published)
+      hidden.audio_file.attach(io: StringIO.new('audio'), filename: 'unlisted.mp3')
+
+      expect(Track.listed).to contain_exactly(visible)
     end
   end
 

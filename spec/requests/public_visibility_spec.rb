@@ -12,6 +12,7 @@ RSpec.describe 'Public visibility', type: :request do
     before do
       create(:release, artist:, title: 'Published Release', status: :published,
                        release_date: Date.new(2025, 6, 1))
+      create(:release, artist:, title: 'Unlisted Release', status: :unlisted)
       create(:release, artist:, title: 'Draft Release', status: :draft)
       create(:release, artist:, title: 'Archived Release', status: :archived)
     end
@@ -21,6 +22,7 @@ RSpec.describe 'Public visibility', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include('Published Release')
+      expect(response.body).not_to include('Unlisted Release')
       expect(response.body).not_to include('Draft Release')
       expect(response.body).not_to include('Archived Release')
     end
@@ -58,13 +60,15 @@ RSpec.describe 'Public visibility', type: :request do
       expect(response.body.index('2025')).to be < response.body.index('2023')
     end
 
-    it 'does not leak draft and archived releases' do
+    it 'does not leak draft, unlisted and archived releases' do
       create(:release, artist:, title: 'Hidden Draft', status: :draft)
+      create(:release, artist:, title: 'Hidden Link', status: :unlisted)
       create(:release, artist:, title: 'Hidden Archive', status: :archived)
 
       get artist_path(artist)
 
       expect(response.body).not_to include('Hidden Draft')
+      expect(response.body).not_to include('Hidden Link')
       expect(response.body).not_to include('Hidden Archive')
       expect(response.body).not_to include('Releases')
     end
@@ -87,6 +91,33 @@ RSpec.describe 'Public visibility', type: :request do
   end
 
   describe 'release page' do
+    it 'opens an unlisted release by its direct link' do
+      release = create(:release, :unlisted, artist:, title: 'Link Only')
+
+      get release_path(release)
+
+      expect(response).to have_http_status(:ok)
+      expect(response.body).to include('Link Only')
+      # Link-only pages must stay out of search engines.
+      expect(response.headers['X-Robots-Tag']).to eq('noindex, nofollow')
+    end
+
+    it 'keeps a published release indexable' do
+      release = create(:release, :published, artist:)
+
+      get release_path(release)
+
+      expect(response.headers['X-Robots-Tag']).to be_nil
+    end
+
+    it 'allows the ZIP download of an unlisted release when enabled' do
+      release = create(:release, :unlisted, artist:, allow_zip_download: true)
+
+      get download_release_path(release)
+
+      expect(response).to have_http_status(:ok)
+    end
+
     it 'answers with not found for a draft release' do
       release = create(:release, artist:, title: 'Draft Release', status: :draft)
 
@@ -121,7 +152,7 @@ RSpec.describe 'Public visibility', type: :request do
   end
 
   describe 'player' do
-    it 'only offers tracks of published releases' do
+    it 'only offers tracks of published and unlisted releases' do
       playable = attach_audio(create(:track, release: create(:release, :published, artist:, title: 'Published'),
                                              status: :published))
       # The draft track has audio as well, so only the release status decides.
@@ -135,6 +166,23 @@ RSpec.describe 'Public visibility', type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.parsed_body.dig('track', 'id')).to eq(playable.id)
+    end
+
+    it 'plays a track of an unlisted release when its link is opened directly' do
+      track = attach_audio(create(:track, release: create(:release, :unlisted, artist:), status: :published))
+
+      get "/player/#{track.external_id}", as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body.dig('track', 'id')).to eq(track.id)
+    end
+
+    it 'never picks an unlisted track for the random player' do
+      attach_audio(create(:track, release: create(:release, :unlisted, artist:), status: :published))
+
+      get root_path
+
+      expect(response.body).to include('No tracks available')
     end
   end
 end

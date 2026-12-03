@@ -205,6 +205,7 @@ en:
     statuses:
       draft: "Draft"
       published: "Published"
+      unlisted: "Unlisted"
       archived: "Archived"
     bulk:
       select_all: "Select all"
@@ -325,6 +326,13 @@ en:
       new_artist_name: "New Artist Name"
       select_artist: "Select artist or create new below"
       cover: "Cover"
+      link_title: "Release link"
+      link_copy: "Copy link"
+      link_hints:
+        draft: "Draft: the link does not open. Switch the status to “Unlisted” and publish its tracks to share a preview."
+        published: "Published: visible in the public listings and by this link."
+        unlisted: "Unlisted: opens by this link, but is hidden from public listings and search engines."
+        archived: "Archived: the link does not open until the release is restored."
       hints:
         cover: "Image file (e.g. JPG, PNG)."
         tracks: "Audio files: %{extensions}."
@@ -467,6 +475,7 @@ en:
 
   player:
     empty: "No tracks available"
+    autoplay_blocked: "Click anywhere to enable sound"
 
   errors:
     not_found_title: "Page not found"
@@ -496,5 +505,6 @@ en:
       no_published_tracks: "No published tracks available"
       download_zip: "Download release"
       view_cover: "View cover"
+      share_track: "Copy track link"
       released_on: "released on %{date}"
       released_by: "by %{publisher}"

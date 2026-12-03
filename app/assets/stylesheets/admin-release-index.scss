@@ -71,6 +71,11 @@
   border-color: #f0d4d4;
 }
 
+.admin-release--unlisted {
+  background-color: #f4f7ff;
+  border-color: #d6e0f5;
+}
+
 .admin-release .release-bulk-checkbox-wrap {
   grid-area: checkbox;
   padding-top: 0.25rem;
@@ -138,6 +143,30 @@
 
 .admin-release-summary-actions {
   margin-top: 0.75rem;
+}
+
+.admin-release-link {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px dashed #dee2e6;
+}
+
+.admin-release-link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.admin-release-link--inactive .admin-release-link-row {
+  color: #6c757d;
+}
+
+.admin-release-link .admin-field-hint {
+  margin: 0.25rem 0 0;
 }
 
 @media (max-width: 640px) {

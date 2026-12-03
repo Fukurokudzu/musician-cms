@@ -1,7 +1,11 @@
 <div class="player-controls">
   <input type="range" data-player-target="seekSlider" data-action="player#seek" id="seek-slider" max="100" value="0">
 
-  <audio data-player-target="audio" src="<%= polymorphic_url(track.audio_file, Track.audio_url_options) %>"></audio>
+  <%# Playback is always started by the player controller, never by a native
+      autoplay attribute: a cached or Turbo-restored copy of this page must not
+      be able to start a second playback behind the persistent player. %>
+  <audio data-player-target="audio"
+         src="<%= polymorphic_url(track.audio_file, Track.audio_url_options) %>"></audio>
 
   <div class="controls-group">
     <button data-player-target="playPause" data-action="click->player#togglePlayPause" id="play-pause"><i class="fas fa-play"></i></button>

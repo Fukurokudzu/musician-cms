@@ -19,7 +19,67 @@
   cursor: pointer;
 }
 
+/* Only the track list is laid out as rows; markdown lists in the release
+   description keep their normal flow. */
+.tracks-container li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .release-show-container a.play-track:hover {
+}
+
+/* The share control would clutter every row, so it only appears while the
+   row is hovered or its button is focused via the keyboard. It stays in the
+   flow (opacity, not display) so the track list never shifts. */
+.track-share {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--a-color);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.track-share i {
+  font-size: 0.8rem;
+  line-height: 1;
+}
+
+.tracks-container li:hover .track-share,
+.tracks-container li:focus-within .track-share {
+  opacity: 0.75;
+  pointer-events: auto;
+}
+
+/* Same specificity as the row rule above, declared later so the hovered or
+   copied button wins over the row's dimmed state. */
+.tracks-container li .track-share:hover,
+.tracks-container li .track-share:focus-visible {
+  opacity: 1;
+  color: var(--a-hover-color);
+}
+
+.tracks-container li .track-share.is-copied {
+  opacity: 1;
+  color: var(--accent-color);
+}
+
+/* Touch screens have no hover: keep the control visible there. */
+@media (hover: none) {
+  .track-share {
+    opacity: 0.75;
+    pointer-events: auto;
+  }
 }
 
 .release-show-cover img {

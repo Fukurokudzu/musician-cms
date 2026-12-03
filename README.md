@@ -29,7 +29,8 @@ This project is in active development. Expect breaking changes, incomplete featu
   - Fresh installs show a welcome screen instead of a blank page until the first release is published
   - 404/500 error pages rendered through the site layout (not static HTML)
 - **Admin panel**
-  - Upload releases: audio files, cover art, titles, dates and statuses (draft/published/archived); uploaded tracks inherit the release status
+  - Upload releases: audio files, cover art, titles, dates and statuses (draft/published/unlisted/archived); uploaded tracks inherit the release status (unlisted releases get published tracks so previews are playable)
+  - Copyable direct links for releases and individual tracks, including link-only previews of unlisted releases
   - Manage artists, tracks, play counts and library paths
   - Scan a local music folder and import new releases automatically (Sidekiq job)
   - Blog: create, edit and soft-delete markdown posts (GFM, rendered and sanitized server-side)
@@ -48,6 +49,7 @@ This project is in active development. Expect breaking changes, incomplete featu
 
 - **Draft** — visible only in the admin panel; not shown on the public site and not accessible by direct URL.
 - **Published** — visible publicly (listings, release page, player, ZIP download when enabled).
+- **Unlisted** — accessible by direct URL only: hidden from all public listings and from the random player, excluded from search engines, but ready to share as a preview link. The admin release page always shows the direct link and explains whether it currently opens.
 - **Archived** — removed from the public site (hidden from listings, not accessible by direct URL, not playable/downloadable), but kept in the admin panel with all data and can be restored by changing status (e.g. back to draft or published).
 
 ## Installation (Docker)
