@@ -1,4 +1,9 @@
 # See https://www.robotstxt.org/robotstxt.html for documentation on how to use the robots.txt file
 
+# TelegramBot builds link previews and honours robots.txt. Give it an explicit
+# allow so the wildcard rule below can never be read as "no /releases pages".
+User-agent: TelegramBot
+Allow: /
+
 User-agent: *
 Disallow: /releases/*/download
