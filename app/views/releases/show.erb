@@ -1,3 +1,29 @@
+<% social_title = release_social_title(@release, track: @shared_track) %>
+<% social_description = release_social_description(@release, track: @shared_track,
+                                                       html_description: @md_description) %>
+<% social_image_url = release_social_image_url(@release) %>
+<% social_url = @shared_track ? release_url(@release, track: @shared_track.external_id) : release_url(@release) %>
+<% content_for :title, "#{social_title} — #{Setting.page_title}" %>
+<% content_for :head do %>
+  <meta name="description" content="<%= social_description %>">
+  <meta property="og:site_name" content="<%= Setting.page_title %>">
+  <meta property="og:type" content="music.album">
+  <meta property="og:title" content="<%= social_title %>">
+  <meta property="og:description" content="<%= social_description %>">
+  <meta property="og:url" content="<%= social_url %>">
+  <% if social_image_url.present? %>
+    <meta property="og:image" content="<%= social_image_url %>">
+    <meta property="og:image:alt" content="<%= @release.title %>">
+  <% end %>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= social_title %>">
+  <meta name="twitter:description" content="<%= social_description %>">
+  <% if social_image_url.present? %>
+    <meta name="twitter:image" content="<%= social_image_url %>">
+    <meta name="twitter:image:alt" content="<%= @release.title %>">
+  <% end %>
+<% end %>
+
 <div class="release-show-container">
   <div class="release-show-left">
     <div class="tracks-container" data-release-id="<%= @release.id %>"

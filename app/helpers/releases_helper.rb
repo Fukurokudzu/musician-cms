@@ -31,6 +31,32 @@ module ReleasesHelper
     image_tag cover, **fallback_options
   end
 
+  # Absolute URL of the image messengers should show in a link preview.
+  # Telegram/WhatsApp fetch it without cookies, so it must be the public
+  # ActiveStorage proxy route and not a signed, expiring URL.
+  def release_social_image_url(release)
+    if release.cover.attached?
+      rails_representation_url(release.cover.variant(:social))
+    else
+      image_url('default_cover.png')
+    end
+  rescue StandardError => e
+    Rails.logger.warn "Social cover unavailable: #{e.class}: #{e.message}"
+    original_cover_url(release)
+  end
+
+  # A shared track link (?track=...) previews that track, while a plain release
+  # link previews the release itself. The release title is always present.
+  def release_social_title(release, track: nil)
+    track ? "#{track.title} — #{release.title}" : release.title
+  end
+
+  def release_social_description(release, track: nil, html_description: nil)
+    parts = ["#{release.artist.title} — #{track ? track.title : release.title}"]
+    parts << social_plain_text(html_description) if html_description.present?
+    parts.join('. ').truncate(200)
+  end
+
   # The public play counter is optional and can be limited to popular releases.
   def release_plays_visible?(plays_count)
     case Setting.release_plays_visibility
@@ -41,6 +67,20 @@ module ReleasesHelper
   end
 
   private
+
+  # Turns rendered Markdown into one line of readable text for the preview
+  # card: block boundaries become spaces and HTML entities are decoded (ERB
+  # escapes the result again when it writes the attribute).
+  def social_plain_text(html)
+    text = html.to_s.gsub(%r{</(?:p|div|li|h[1-6])>|<br\s*/?>}i, ' ')
+    CGI.unescapeHTML(strip_tags(text)).squish
+  end
+
+  def original_cover_url(release)
+    rails_blob_url(release.cover) if release.cover.attached?
+  rescue StandardError
+    nil
+  end
 
   def variant_for(cover, size)
     named_variant = NAMED_VARIANTS[size]

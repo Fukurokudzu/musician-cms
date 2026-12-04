@@ -2,7 +2,7 @@
 
 namespace :covers do
   desc 'Enqueue ActiveStorage::TransformJob for every preprocessed named cover variant ' \
-       '(WebP). Idempotent: variants that already exist on disk are left alone.'
+       '(WebP sizes and the JPEG social preview). Idempotent: variants that already exist on disk are left alone.'
   task preprocess: :environment do
     enqueued = 0
     # Named variants are defined on the attachment reflection (see the

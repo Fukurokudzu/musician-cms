@@ -37,6 +37,11 @@ class Release < ApplicationRecord
     attachable.variant :thumb, resize_to_limit: [200, 200], format: :webp, saver: WEBP_SAVER, preprocessed: true
     attachable.variant :medium, resize_to_limit: [500, 500], format: :webp, saver: WEBP_SAVER, preprocessed: true
     attachable.variant :detail, resize_to_limit: [1000, 1000], format: :webp, saver: WEBP_SAVER, preprocessed: true
+    # Messengers (Telegram, WhatsApp, Slack) are conservative about link
+    # preview images: JPEG is the safest format, and the preview must stay
+    # well below their size limits. Kept square so album art is not cropped.
+    attachable.variant :social, resize_to_limit: [1200, 1200], format: :jpeg,
+                                saver: { quality: 88, strip: true }, preprocessed: true
   end
   attribute :status, :string
   # published   — listed on the public site and reachable by link;
