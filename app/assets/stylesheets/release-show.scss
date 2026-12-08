@@ -23,8 +23,16 @@
    description keep their normal flow. */
 .tracks-container li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.35rem;
+}
+
+/* Let the title take the remaining width so every share control lines up in
+   the same column. Without this the button sits right after the text and
+   jumps around from row to row (and drops under a long, wrapping title). */
+.tracks-container li .play-track {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .release-show-container a.play-track:hover {

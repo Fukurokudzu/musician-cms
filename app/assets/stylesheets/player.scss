@@ -27,6 +27,23 @@
   opacity: 0.7;
 }
 
+/* Shown while the audio element is waiting for its first bytes (or for a seek
+   outside the buffered range). The percentage is filled in from the `progress`
+   event once the duration is known. */
+.player-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-right: 0.35rem;
+  font-size: 0.75rem;
+  opacity: 0.75;
+  vertical-align: middle;
+}
+
+.player-loading[hidden] {
+  display: none;
+}
+
 /* Shown when a shared track link was loaded but the browser blocked
    unmuted autoplay; the next click/tap anywhere starts playback. */
 .player-autoplay-hint {

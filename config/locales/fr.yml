@@ -447,6 +447,7 @@ fr:
   player:
     empty: "Aucune piste disponible"
     autoplay_blocked: "Cliquez n'importe où pour activer le son"
+    buffering: "Chargement de la piste…"
 
   errors:
     not_found_title: "Page introuvable"

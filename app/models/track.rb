@@ -6,6 +6,11 @@ class Track < ApplicationRecord
   # the URL into <audio src> on page load and may need it hours later.
   AUDIO_URL_EXPIRES_IN = 12.hours
 
+  # The signed id is also the browser cache key. Rebuild it only when the
+  # 12-hour window changes; otherwise every hour would produce a new URL and
+  # force the browser to download a track it already has cached.
+  AUDIO_URL_WINDOW = 12.hours
+
   belongs_to :release, touch: true
   has_many :artists, through: :release
   has_one_attached :audio_file
@@ -36,11 +41,17 @@ class Track < ApplicationRecord
   # outgrown by a large pos).
   scope :by_position, -> { order(Arel.sql('pos IS NULL ASC'), :pos, :id) }
 
-  # Options for a public audio URL. The expiry is rounded down to a whole hour
-  # so the signed id — and with it the browser cache key — stays stable between
-  # renders within that hour instead of changing on every page view.
+  # Options for a public audio URL. The signed id — and with it the browser
+  # cache key — is stable inside a 12-hour window. The URL itself still expires
+  # at the end of the following window, so a copied link stops working within a
+  # day while a listener reloading the page during the window gets the track
+  # straight from the browser cache.
   def self.audio_url_options
-    { expires_at: Time.current.change(min: 0, sec: 0) + AUDIO_URL_EXPIRES_IN }
+    now = Time.current
+    window_hours = AUDIO_URL_WINDOW.in_hours.to_i
+    window_start = now.change(hour: now.hour - (now.hour % window_hours), min: 0, sec: 0)
+
+    { expires_at: window_start + AUDIO_URL_WINDOW + AUDIO_URL_EXPIRES_IN }
   end
 
   def duration_formatted

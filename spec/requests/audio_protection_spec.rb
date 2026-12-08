@@ -24,23 +24,48 @@ RSpec.describe 'Audio download protection', type: :request do
     signed_id = data_src[%r{/blobs/(?:proxy|redirect)/([^/]+)}, 1]
     expect(signed_id).to be_present
 
-    travel_to(Track::AUDIO_URL_EXPIRES_IN.from_now + 1.minute) do
+    travel_to(Track.audio_url_options[:expires_at] + 1.minute) do
       expect(ActiveStorage::Blob.find_signed(signed_id)).to be_nil
     end
   end
 
   it 'caches the audio url privately and refuses it after it expires' do
-    path = rails_storage_proxy_path(track.audio_file, Track.audio_url_options)
+    url_options = Track.audio_url_options
+    path = rails_storage_proxy_path(track.audio_file, url_options)
     get path
 
     expect(response).to have_http_status(:ok)
     expect(response.media_type).to eq('audio/mpeg')
+    expect(response.headers['Content-Disposition']).to start_with('inline')
     expect(response.headers['Cache-Control']).to start_with('private')
     expect(response.headers['X-Robots-Tag']).to eq('noindex, nofollow')
 
-    travel_to(Track::AUDIO_URL_EXPIRES_IN.from_now + 1.minute) do
+    travel_to(url_options[:expires_at] + 1.minute) do
       get path
       expect(response).to have_http_status(:not_found)
     end
+  end
+
+  it 'answers a whole-file range request with a cacheable 200 response' do
+    path = rails_storage_proxy_path(track.audio_file, Track.audio_url_options)
+    get path, headers: { 'Range' => 'bytes=0-' }
+
+    # A 206 response is not stored by browsers as a complete media resource;
+    # `bytes=0-` covers the whole file, so it is served as a normal 200.
+    expect(response).to have_http_status(:ok)
+    expect(response.headers['Content-Range']).to be_nil
+    expect(response.headers['Content-Length']).to eq('11')
+    expect(response.headers['Accept-Ranges']).to eq('bytes')
+    expect(response.body).to eq('audio bytes')
+  end
+
+  it 'keeps serving real partial ranges as 206' do
+    path = rails_storage_proxy_path(track.audio_file, Track.audio_url_options)
+    get path, headers: { 'Range' => 'bytes=0-3' }
+
+    expect(response).to have_http_status(:partial_content)
+    expect(response.headers['Content-Range']).to eq('bytes 0-3/11')
+    expect(response.headers['Content-Length']).to eq('4')
+    expect(response.body).to eq('audi')
   end
 end

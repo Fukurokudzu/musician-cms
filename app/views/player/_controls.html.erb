@@ -3,8 +3,15 @@
 
   <%# Playback is always started by the player controller, never by a native
       autoplay attribute: a cached or Turbo-restored copy of this page must not
-      be able to start a second playback behind the persistent player. %>
+      be able to start a second playback behind the persistent player.
+
+      `preload="none"` matters for slow connections. With metadata preloading
+      the browser buffers a little, then on play continues with a partial 206
+      request; that split response is never stored as a complete resource, so
+      the track is downloaded again on the next visit. Loading on demand makes
+      the whole track one cacheable 200 response (see ActiveStorageAudioServing). %>
   <audio data-player-target="audio"
+         preload="none"
          src="<%= polymorphic_url(track.audio_file, Track.audio_url_options) %>"></audio>
 
   <div class="controls-group">
@@ -16,6 +23,10 @@
   </div>
 
   <div id="track-time">
-    <span data-player-target="currentTime">0:00</span> / <span data-player-target="duration">0:00</span>
+    <span class="player-loading" data-player-target="loading" role="status" aria-label="<%= t('player.buffering') %>" hidden>
+      <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+      <span data-player-target="bufferPercent"></span>
+    </span>
+    <span data-player-target="currentTime">0:00</span> / <span data-player-target="duration"><%= track.duration ? track.duration_formatted : '0:00' %></span>
   </div>
 </div>

@@ -447,6 +447,7 @@ de:
   player:
     empty: "Keine Titel verfügbar"
     autoplay_blocked: "Klicke irgendwo, um den Ton zu aktivieren"
+    buffering: "Titel wird geladen…"
 
   errors:
     not_found_title: "Seite nicht gefunden"

@@ -447,6 +447,7 @@ es:
   player:
     empty: "No hay pistas disponibles"
     autoplay_blocked: "Haz clic en cualquier lugar para activar el sonido"
+    buffering: "Cargando pista…"
 
   errors:
     not_found_title: "Página no encontrada"

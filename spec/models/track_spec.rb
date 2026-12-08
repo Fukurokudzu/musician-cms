@@ -205,6 +205,28 @@ RSpec.describe Track, type: :model do
     end
   end
 
+  describe '.audio_url_options' do
+    include ActiveSupport::Testing::TimeHelpers
+
+    it 'keeps the signed url stable inside the cache window' do
+      first = travel_to(Time.zone.local(2026, 1, 1, 10, 0)) { described_class.audio_url_options[:expires_at] }
+
+      travel_to(Time.zone.local(2026, 1, 1, 11, 59, 59)) do
+        expect(described_class.audio_url_options[:expires_at]).to eq(first)
+      end
+
+      travel_to(Time.zone.local(2026, 1, 1, 12, 0)) do
+        expect(described_class.audio_url_options[:expires_at]).not_to eq(first)
+      end
+    end
+
+    it 'keeps a url created near the end of a window alive long enough for a track' do
+      travel_to(Time.zone.local(2026, 1, 1, 11, 59)) do
+        expect(described_class.audio_url_options[:expires_at]).to be > 12.hours.from_now
+      end
+    end
+  end
+
   describe '.without_artist_prefix' do
     it 'leaves a plain title untouched' do
       expect(described_class.without_artist_prefix('My Bird', 'Fukurokudzu')).to eq('My Bird')

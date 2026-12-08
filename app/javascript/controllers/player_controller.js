@@ -15,7 +15,7 @@ const playerAudios = new Set()
 let activeAudio = null
 
 export default class extends Controller {
-    static targets = ["audio", "playPause", "seekSlider", "volumeSlider", "currentTime", "duration", "artistTitle", "trackTitle", "mute", "releaseLink", "progress", "autoplayHint"];
+    static targets = ["audio", "playPause", "seekSlider", "volumeSlider", "currentTime", "duration", "artistTitle", "trackTitle", "mute", "releaseLink", "progress", "autoplayHint", "loading", "bufferPercent"];
 
     initialize() {
         this.currentTrackId = null;
@@ -25,6 +25,8 @@ export default class extends Controller {
         this._lastPlayAt = 0;
         this._channel = null;
         this._audioObserver = null;
+        this._loadingTimer = null;
+        this._playRequested = false;
         this._onTimeUpdate = this.updateTime.bind(this);
         this._onLoadedMetadata = this.updateDuration.bind(this);
         this._onEnded = this.nextTrack.bind(this);
@@ -33,6 +35,13 @@ export default class extends Controller {
         this._onPlay = this.handlePlay.bind(this);
         this._onPause = this.handlePause.bind(this);
         this._onAnyPlay = this.pauseOtherAudio.bind(this);
+        this._onLoadStart = this.handleLoadStart.bind(this);
+        this._onWaiting = this.beginLoading.bind(this);
+        this._onStalled = this.beginLoading.bind(this);
+        this._onSeeking = this.beginLoading.bind(this);
+        this._onCanPlay = this.endLoading.bind(this);
+        this._onProgress = this.updateBuffered.bind(this);
+        this._onError = this.handleAudioError.bind(this);
     }
 
     updatePlaySign(newTrackId) {
@@ -65,6 +74,16 @@ export default class extends Controller {
         this.audioTarget.addEventListener("timeupdate", this._onTimeUpdate);
         this.audioTarget.addEventListener("loadedmetadata", this._onLoadedMetadata);
         this.audioTarget.addEventListener("ended", this._onEnded);
+        // Buffering feedback: a slow connection has no visual state until the
+        // first bytes arrive, so the player shows a spinner (and the buffered
+        // percentage once the duration is known) instead of looking idle.
+        this.audioTarget.addEventListener("loadstart", this._onLoadStart);
+        this.audioTarget.addEventListener("waiting", this._onWaiting);
+        this.audioTarget.addEventListener("stalled", this._onStalled);
+        this.audioTarget.addEventListener("seeking", this._onSeeking);
+        this.audioTarget.addEventListener("canplay", this._onCanPlay);
+        this.audioTarget.addEventListener("progress", this._onProgress);
+        this.audioTarget.addEventListener("error", this._onError);
         // The UI follows the audio element itself instead of the outcome of a
         // play() promise: playback can start from the shared-link marker before
         // the controller finishes connecting, and overlapping play() calls
@@ -100,6 +119,7 @@ export default class extends Controller {
 
     disconnect() {
         this.disarmAutoplayFallback();
+        this.endLoading();
         this.disconnectPlayerChannel();
         this.unobserveStrayAudio();
         document.removeEventListener("play", this._onAnyPlay, true);
@@ -109,6 +129,13 @@ export default class extends Controller {
             this.audioTarget.removeEventListener("timeupdate", this._onTimeUpdate);
             this.audioTarget.removeEventListener("loadedmetadata", this._onLoadedMetadata);
             this.audioTarget.removeEventListener("ended", this._onEnded);
+            this.audioTarget.removeEventListener("loadstart", this._onLoadStart);
+            this.audioTarget.removeEventListener("waiting", this._onWaiting);
+            this.audioTarget.removeEventListener("stalled", this._onStalled);
+            this.audioTarget.removeEventListener("seeking", this._onSeeking);
+            this.audioTarget.removeEventListener("canplay", this._onCanPlay);
+            this.audioTarget.removeEventListener("progress", this._onProgress);
+            this.audioTarget.removeEventListener("error", this._onError);
             this.audioTarget.removeEventListener("play", this._onPlay);
             this.audioTarget.removeEventListener("pause", this._onPause);
         }
@@ -251,14 +278,18 @@ export default class extends Controller {
     startPlayback({ armOnBlock = false } = {}) {
         if (!this.hasAudioTarget) return;
 
+        this._playRequested = true;
+        if (this.audioTarget.paused) this.beginLoading();
         const promise = this.audioTarget.play();
         if (!promise || typeof promise.then !== 'function') {
+            this.endLoading();
             this.setPlayingUi();
             this.disarmAutoplayFallback();
             return;
         }
 
         promise.then(() => {
+            this.endLoading();
             this.setPlayingUi();
             this.disarmAutoplayFallback();
         }).catch(error => {
@@ -272,12 +303,15 @@ export default class extends Controller {
             if (error.name !== 'NotAllowedError') {
                 console.error('Error playing audio:', error);
             }
+            this.endLoading();
             this.setPausedUi();
             if (armOnBlock) this.armAutoplayFallback();
         });
     }
 
     handlePlay() {
+        this._playRequested = false;
+        this.endLoading();
         this.setPlayingUi();
         this.disarmAutoplayFallback();
         this._lastPlayAt = Date.now();
@@ -285,7 +319,61 @@ export default class extends Controller {
     }
 
     handlePause() {
+        this._playRequested = false;
+        this.endLoading();
         this.setPausedUi();
+    }
+
+    // A `loadstart` can come from a plain metadata preload on page load. Only
+    // show the spinner for it when the listener actually asked for playback.
+    handleLoadStart() {
+        if (this._playRequested) this.beginLoading();
+    }
+
+    // A first look at the progress bar on a slow connection otherwise shows
+    // only "0:00 / 0:00" and no sign of network activity. The spinner is
+    // delayed slightly so cached tracks, which start almost instantly, do not
+    // flash it on every play/pause.
+    beginLoading() {
+        if (!this.hasLoadingTarget || !this.hasAudioTarget) return;
+        if (this._loadingTimer || !this.loadingTarget.hidden) return;
+
+        this._loadingTimer = setTimeout(() => {
+            this._loadingTimer = null;
+            if (!this.hasLoadingTarget) return;
+
+            this.loadingTarget.hidden = false;
+            this.updateBuffered();
+        }, 250);
+    }
+
+    endLoading() {
+        if (this._loadingTimer) {
+            clearTimeout(this._loadingTimer);
+            this._loadingTimer = null;
+        }
+        if (this.hasLoadingTarget) this.loadingTarget.hidden = true;
+        if (this.hasBufferPercentTarget) this.bufferPercentTarget.textContent = '';
+    }
+
+    updateBuffered() {
+        if (!this.hasAudioTarget || !this.hasBufferPercentTarget) return;
+
+        const duration = this.audioTarget.duration;
+        const buffered = this.audioTarget.buffered;
+        if (!Number.isFinite(duration) || duration <= 0 || buffered.length === 0) {
+            this.bufferPercentTarget.textContent = '';
+            return;
+        }
+
+        const bufferedEnd = buffered.end(buffered.length - 1);
+        const percent = Math.min(100, Math.round((bufferedEnd / duration) * 100));
+        this.bufferPercentTarget.textContent = `${percent}%`;
+    }
+
+    handleAudioError() {
+        this.endLoading();
+        console.error('Error loading audio:', this.audioTarget.error);
     }
 
     // Two tabs playing at once are impossible to distinguish from a bug when
@@ -550,6 +638,7 @@ export default class extends Controller {
         if (this.hasDurationTarget) {
             this.durationTarget.textContent = this.formatTime(this.audioTarget.duration);
         }
+        this.updateBuffered();
     }
 
     formatTime(seconds) {

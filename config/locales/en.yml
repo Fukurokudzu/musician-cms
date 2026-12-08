@@ -476,6 +476,7 @@ en:
   player:
     empty: "No tracks available"
     autoplay_blocked: "Click anywhere to enable sound"
+    buffering: "Loading track…"
 
   errors:
     not_found_title: "Page not found"
