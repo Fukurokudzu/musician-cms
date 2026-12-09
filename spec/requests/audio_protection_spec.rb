@@ -68,4 +68,27 @@ RSpec.describe 'Audio download protection', type: :request do
     expect(response.headers['Content-Length']).to eq('4')
     expect(response.body).to eq('audi')
   end
+
+  it 'serves a range larger than the Active Storage streaming chunk limit' do
+    # Active Storage answers a single range bigger than this with 416. A
+    # one-hour track can exceed the default 100 MB limit when a browser seeks
+    # with an open-ended `bytes=N-`, so the range must be handled here.
+    allow(ActiveStorage).to receive(:streaming_chunk_max_size).and_return(4)
+
+    path = rails_storage_proxy_path(track.audio_file, Track.audio_url_options)
+    get path, headers: { 'Range' => 'bytes=0-9' }
+
+    expect(response).to have_http_status(:partial_content)
+    expect(response.headers['Content-Range']).to eq('bytes 0-9/11')
+    expect(response.body).to eq('audio byte')
+  end
+
+  it 'serves an open-ended range from a non-zero offset' do
+    path = rails_storage_proxy_path(track.audio_file, Track.audio_url_options)
+    get path, headers: { 'Range' => 'bytes=6-' }
+
+    expect(response).to have_http_status(:partial_content)
+    expect(response.headers['Content-Range']).to eq('bytes 6-10/11')
+    expect(response.body).to eq('bytes')
+  end
 end
