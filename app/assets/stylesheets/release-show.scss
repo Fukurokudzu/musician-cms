@@ -23,15 +23,15 @@
    description keep their normal flow. */
 .tracks-container li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.35rem;
 }
 
-/* Let the title take the remaining width so every share control lines up in
-   the same column. Without this the button sits right after the text and
-   jumps around from row to row (and drops under a long, wrapping title). */
+/* The share control follows the title instead of growing the title to push it
+   to the far edge of the row. `min-width: 0` lets a long title wrap instead of
+   overflowing when the row gets tight. */
 .tracks-container li .play-track {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   min-width: 0;
 }
 
