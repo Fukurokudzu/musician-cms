@@ -7,6 +7,7 @@
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <%= theme_background_preload_tag unless admin_area? %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload"%>
     <%= theme_style_tag unless admin_area? %>
     <% if (favicon_blob = custom_favicon_blob) %>

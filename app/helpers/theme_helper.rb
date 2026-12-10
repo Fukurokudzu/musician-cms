@@ -1,5 +1,8 @@
 module ThemeHelper
   DEFAULT_BACKGROUND = 'korg.webp'.freeze
+  # Painted before the wallpaper decodes, so translucent surfaces such as the
+  # release panel start dark instead of flashing white over a blank page.
+  DEFAULT_BACKGROUND_COLOR = '#1b1b1e'.freeze
   COLOR_PATTERN = /\A#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})\z/
   MAX_BORDER_RADIUS = 50
 
@@ -23,6 +26,14 @@ module ThemeHelper
     tag.style(theme_css.html_safe, nonce: content_security_policy_nonce) # rubocop:disable Rails/OutputSafety -- values above are allow-listed; escaping would break url()
   end
 
+  # The wallpaper is painted on <html>, which survives Turbo Drive visits, so
+  # it does not have to be decoded again after each navigation. Starting the
+  # request early keeps the translucent content panels from flashing against
+  # the bare page background while the image loads.
+  def theme_background_preload_tag
+    tag.link(rel: 'preload', as: 'image', href: theme_background_url, fetchpriority: 'high')
+  end
+
   private
 
   def theme_css
@@ -36,7 +47,8 @@ module ThemeHelper
       #{variables.join("\n")}
       }
 
-      body {
+      html {
+        background-color: #{DEFAULT_BACKGROUND_COLOR};
         background-image: url("#{theme_background_url}");
       }
     CSS

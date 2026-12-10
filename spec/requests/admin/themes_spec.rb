@@ -134,6 +134,7 @@ RSpec.describe 'Admin::Themes', type: :request do
       expect(response.body).to include('--accent-color: #123456')
       expect(response.body).to include('background-image')
       expect(response.body).to include('korg')
+      expect(response.body).to include('<link rel="preload" as="image"')
     end
 
     it 'embeds the uploaded background image' do
@@ -156,6 +157,7 @@ RSpec.describe 'Admin::Themes', type: :request do
       get admin_path
 
       expect(response.body).not_to include('--accent-color')
+      expect(response.body).not_to include('<link rel="preload" as="image"')
     end
   end
 end

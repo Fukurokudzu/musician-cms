@@ -5,11 +5,25 @@ html, body {
     flex-direction: column;
 }
 
-body {
+/* The themed wallpaper lives on <html> and is fixed to the viewport. Turbo
+   Drive replaces <body> on every visit but keeps <html>, so the wallpaper is
+   not re-decoded (and does not flash) between pages. */
+html {
     background-size: cover;
     background-repeat: no-repeat;
     background-attachment: fixed;
+}
+
+body {
     font-family: "PT Sans", "HelveticaNeue", "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+/* Bootstrap paints the body white; keep it transparent so the themed
+   wallpaper - and the dark colour behind it while it decodes - shows
+   through. `html body` outranks Bootstrap's plain `body` rule regardless
+   of stylesheet order. */
+html body {
+    background-color: transparent;
 }
 
 main {
